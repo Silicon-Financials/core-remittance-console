@@ -61,7 +61,7 @@ Reuse these before making a new one.
 - **[PanelCard](components/panel-card.tsx)** is used only by the Bureaus placeholder. Replace it with Card when that page is built.
 - **[PanelEmpty](components/panel-empty.tsx)** is the empty state: a title and one line saying what will appear or what to change.
 - **[Segmented](components/overview/segmented.tsx)** switches a view or range.
-- **[CursorPager](components/cursor-pager.tsx)** is the footer for cursor-paged tables: previous, next and rows per page. Cursor endpoints return no total, so it shows no page count.
+- **[Pager](components/pager.tsx)** is the table footer: page of pages, rows per page and result count. **[SearchInput](components/search-input.tsx)** opens the filter row.
 - **[FilterChips](components/filter-chips.tsx)**, **[FactRow](components/fact-row.tsx)** and **[RecordSummary](components/record-summary.tsx)** are the filter row, dialog fact rows and reason-dialog summary.
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
@@ -87,7 +87,7 @@ Reuse these before making a new one.
 Transfers is the pattern for list pages: PageHeader, filter row, table card, pager, and a record dialog.
 
 - **Table:** `4f47d809ee94b0f388e38a6eb151ea76.webp` guides the header row, separators, row rhythm and the two-line first cell. Treat its title, search bar and surrounding chrome as outside the pattern. The whole row opens the record. Right-align money, show the currency, and put status text beside its dot. Wide tables scroll inside their card.
-- **Filter row:** from `d31039181e4bdebd3a1d9eefa8b6a149.webp`: a compact date select, a divider, then one chip per status. It scrolls sideways on narrow screens. Changing a filter returns to page 1.
+- **Filter row:** from `d31039181e4bdebd3a1d9eefa8b6a149.webp`: search, a compact select, a divider, then one chip per status. It scrolls sideways on narrow screens. Changing a filter returns to page 1.
 - **Design the page staff need.** Include search, totals and names on sample data. Backend gaps are found and filled when the slice is wired.
 
 ## Dialogs, details, and feedback

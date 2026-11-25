@@ -6,7 +6,7 @@ import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon, ReferenceIcon, StatusIcon } from "@/components/icons/detail-icons";
 import { CashPickupIcon, KycReviewIcon } from "@/components/icons/operations-icons";
-import { BranchesIcon } from "@/components/icons/settings-icons";
+import { BranchesIcon, StaffIcon } from "@/components/icons/settings-icons";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { RecordDialog } from "@/components/record-dialog";
 import { RecordSummary } from "@/components/record-summary";
@@ -65,12 +65,13 @@ export function PickupDialog({ row, isOpen, onOpenChange, onResolve }: PickupDia
         <FactRow icon={ReferenceIcon} label="Reference"><span className="font-mono text-[13px]">{row.reference}</span></FactRow>
         <FactRow icon={BranchesIcon} label="Branch">{row.branch.name} <span className="ms-1.5 text-muted-foreground">{row.branch.code}</span></FactRow>
         <FactRow icon={KycReviewIcon} label="ID checked">{ID_TYPE[row.idType]}</FactRow>
+        <FactRow icon={StaffIcon} label="Claimed by">{row.claimedBy.name}</FactRow>
         <FactRow icon={CreatedIcon} label="Claimed">
           {formatDay(row.claimedAt)} <span className="ms-1.5 text-muted-foreground">{formatTime(row.claimedAt)}</span>
         </FactRow>
         {row.resolvedAt && (
           <FactRow icon={CashPickupIcon} label={row.status === "RELEASED" ? "Released" : "Handed over"}>
-            {formatDay(row.resolvedAt)} <span className="ms-1.5 text-muted-foreground">{formatTime(row.resolvedAt)}</span>
+            {formatDay(row.resolvedAt)} <span className="ms-1.5 text-muted-foreground">{formatTime(row.resolvedAt)} by {row.resolvedBy?.name}</span>
           </FactRow>
         )}
       </dl>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
-import type { PickupBranch, PickupIdType, PickupLookup, PickupOutcome, PickupRow, PickupStatus } from "./cash-pickup.types";
+import type { PickupBranch, PickupIdType, PickupLookup, PickupOutcome, PickupRow, PickupStaff, PickupStatus } from "./cash-pickup.types";
 
 // Stand-in until the cash pickup slice is wired; delete with it.
 const NOW = Date.UTC(2026, 10, 25, 15);
@@ -18,6 +18,8 @@ export const SAMPLE_BRANCHES: PickupBranch[] = [
   { id: "branch-3", code: "BRK", name: "Brikama" },
 ];
 
+const STAFF: PickupStaff[] = [{ id: "user-2", name: "Lamin Sanneh" }, { id: "user-3", name: "Ida Mendy" }, { id: "user-4", name: "Yankuba Drammeh" }];
+
 const FUNDED_TRANSFERS = [
   { transferId: "funded-1", reference: "7K2M9QX4T1RB", beneficiaryName: "Awa Touray", amountMinor: "1845000", isReady: true },
   { transferId: "funded-2", reference: "3NV8HJ5W0CZE", beneficiaryName: "Kaddy Sowe", amountMinor: "620000", isReady: false },
@@ -26,15 +28,16 @@ const FUNDED_TRANSFERS = [
 const INITIAL_ROWS: PickupRow[] = Array.from({ length: 28 }, (_, index) => {
   const status = STATUSES[index % STATUSES.length];
   const claimedAt = NOW - (index * 47 + 12) * MINUTE;
+  const staff = STAFF[index % STAFF.length];
   const isResolved = status !== "CLAIMED";
   return {
     id: `pickup-${index}`,
     transferId: `paid-${index}`,
     status,
     idType: ID_TYPES[index % ID_TYPES.length],
-    claimedById: "user-2",
+    claimedBy: staff,
     claimedAt: new Date(claimedAt).toISOString(),
-    resolvedById: isResolved ? "user-2" : null,
+    resolvedBy: isResolved ? staff : null,
     resolvedAt: isResolved ? new Date(claimedAt + 6 * MINUTE).toISOString() : null,
     resolutionReason: status === "RELEASED" ? "Beneficiary left before the cash was counted" : null,
     branch: SAMPLE_BRANCHES[index % SAMPLE_BRANCHES.length],
@@ -61,7 +64,7 @@ export const useSamplePickups = () => {
 
     if (claimRow) {
       const isOpen = claimRow.status === "CLAIMED";
-      const claimedByCaller = isOpen && claimRow.claimedById === user.id;
+      const claimedByCaller = isOpen && claimRow.claimedBy.id === user.id;
       const maySeePayment = claimedByCaller || bureau.role === "ADMIN";
       return {
         transferId: claimRow.transferId,
@@ -92,9 +95,9 @@ export const useSamplePickups = () => {
       transferId,
       status: "CLAIMED",
       idType,
-      claimedById: user.id,
+      claimedBy: { id: user.id, name: user.name },
       claimedAt: new Date(NOW).toISOString(),
-      resolvedById: null,
+      resolvedBy: null,
       resolvedAt: null,
       resolutionReason: null,
       branch: SAMPLE_SESSION.branch,
@@ -109,7 +112,7 @@ export const useSamplePickups = () => {
   const resolve = (pickupId: string, outcome: PickupOutcome, reason: string | null) => {
     const resolvedRows = rows.map((row) => {
       if (row.id !== pickupId) return row;
-      return { ...row, status: outcome, resolvedById: user.id, resolvedAt: new Date(NOW).toISOString(), resolutionReason: reason };
+      return { ...row, status: outcome, resolvedBy: { id: user.id, name: user.name }, resolvedAt: new Date(NOW).toISOString(), resolutionReason: reason };
     });
     setRows(resolvedRows);
   };

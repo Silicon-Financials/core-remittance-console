@@ -7,25 +7,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const LIMITS: Record<string, string> = { "20": "20 rows", "50": "50 rows", "100": "100 rows" };
 
-interface CursorPagerProps {
+interface PagerProps {
   page: number;
   limit: number;
-  count: number;
-  hasNextPage: boolean;
-  onPrevious: () => void;
-  onNext: () => void;
+  total: number;
+  onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
 }
 
-/** Cursor endpoints return no total, so there is no page count to show. */
-export function CursorPager({ page, limit, count, hasNextPage, onPrevious, onNext, onLimitChange }: CursorPagerProps) {
+export function Pager({ page, limit, total, onPageChange, onLimitChange }: PagerProps) {
+  const pageCount = Math.max(1, Math.ceil(total / limit));
+
   return (
     <div className="flex items-center gap-2 border-t px-4 py-2.5 text-[13px]">
-      <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page === 1} onClick={onPrevious}>
+      <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page === 1} onClick={() => onPageChange(page - 1)}>
         <ChevronLeftIcon />
       </Button>
-      <span className="px-1 tabular-nums">Page {page}</span>
-      <Button variant="outline" size="icon-sm" aria-label="Next page" disabled={!hasNextPage} onClick={onNext}>
+      <span className="px-1 tabular-nums">
+        Page {page} <span className="text-muted-foreground">of {pageCount}</span>
+      </span>
+      <Button variant="outline" size="icon-sm" aria-label="Next page" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
         <ChevronRightIcon />
       </Button>
       <Select value={String(limit)} items={LIMITS} onValueChange={(next) => onLimitChange(Number(next))}>
@@ -34,7 +35,7 @@ export function CursorPager({ page, limit, count, hasNextPage, onPrevious, onNex
           {Object.entries(LIMITS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
         </SelectContent>
       </Select>
-      <span className="ms-1 text-muted-foreground tabular-nums max-sm:hidden">{count} on this page</span>
+      <span className="ms-1 text-muted-foreground tabular-nums">{total} {total === 1 ? "result" : "results"}</span>
     </div>
   );
 }

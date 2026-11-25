@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { RecentTransfer } from "@/features/overview/overview.types";
 import { initialsOf } from "@/lib/initials";
 
-const HEAD = "h-11 px-4 font-normal text-muted-foreground tracking-wide";
+const HEAD = "h-9 px-4 font-normal text-muted-foreground tracking-wide";
 
 export function RecentTransfers({ transfers }: { transfers: RecentTransfer[] }) {
   return (
@@ -34,9 +34,9 @@ export function RecentTransfers({ transfers }: { transfers: RecentTransfer[] }) 
           <TableBody>
             {transfers.map((transfer) => (
               <TableRow key={transfer.reference}>
-                <TableCell className="px-4 py-3">
+                <TableCell className="px-4 py-2">
                   <div className="flex items-center gap-3">
-                    <Avatar>
+                    <Avatar className="size-7">
                       <AvatarFallback className="text-xs font-medium">
                         {initialsOf(transfer.customer)}
                       </AvatarFallback>

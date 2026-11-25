@@ -9,14 +9,19 @@ export interface PickupBranch {
   name: string;
 }
 
+export interface PickupStaff {
+  id: string;
+  name: string;
+}
+
 export interface PickupRow {
   id: string;
   transferId: string;
   status: PickupStatus;
   idType: PickupIdType;
-  claimedById: string;
+  claimedBy: PickupStaff;
   claimedAt: string;
-  resolvedById: string | null;
+  resolvedBy: PickupStaff | null;
   resolvedAt: string | null;
   resolutionReason: string | null;
   branch: PickupBranch;

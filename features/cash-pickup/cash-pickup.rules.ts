@@ -7,8 +7,8 @@ export const canLookUpPickup = (role: TenantRole) => role === "OPERATIONS" || ro
 export const canClaimPickup = (role: TenantRole) => role === "OPERATIONS";
 
 export const canConfirmPickup = (pickup: PickupRow, role: TenantRole, userId: string) =>
-  pickup.status === "CLAIMED" && role === "OPERATIONS" && pickup.claimedById === userId;
+  pickup.status === "CLAIMED" && role === "OPERATIONS" && pickup.claimedBy.id === userId;
 
 // An admin never resolves their own claim.
 export const canResolvePickup = (pickup: PickupRow, role: TenantRole, userId: string) =>
-  pickup.status === "CLAIMED" && role === "ADMIN" && pickup.claimedById !== userId;
+  pickup.status === "CLAIMED" && role === "ADMIN" && pickup.claimedBy.id !== userId;

@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 
-import { CursorPager } from "@/components/cursor-pager";
 import { FilterChips } from "@/components/filter-chips";
 import { BranchesIcon } from "@/components/icons/settings-icons";
+import { Pager } from "@/components/pager";
+import { SearchInput } from "@/components/search-input";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { PICKUP_STATUS } from "@/features/cash-pickup/cash-pickup.labels";
 import { SAMPLE_BRANCHES } from "@/features/cash-pickup/cash-pickup.sample";
 import type { PickupOutcome, PickupRow, PickupStatus } from "@/features/cash-pickup/cash-pickup.types";
+import { matchesSearch } from "@/lib/search";
 import { PickupDialog } from "./pickup-dialog";
 import { PickupTable } from "./pickup-table";
 
@@ -26,6 +28,7 @@ interface PickupListProps {
 }
 
 export function PickupList({ rows, onResolve }: PickupListProps) {
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState<PickupStatus | null>(null);
   const [branchId, setBranchId] = useState(ANY_BRANCH);
   const [page, setPage] = useState(1);
@@ -35,10 +38,16 @@ export function PickupList({ rows, onResolve }: PickupListProps) {
 
   const matches = rows.filter((row) => {
     if (status !== null && row.status !== status) return false;
+    if (!matchesSearch(search, [row.reference, row.beneficiaryName, row.claimedBy.name])) return false;
     return branchId === ANY_BRANCH || row.branch.id === branchId;
   });
   const pageRows = matches.slice((page - 1) * limit, page * limit);
   const opened = rows.find((row) => row.id === openedId);
+
+  const changeSearch = (next: string) => {
+    setSearch(next);
+    setPage(1);
+  };
 
   const changeStatus = (next: PickupStatus | null) => {
     setStatus(next);
@@ -63,6 +72,7 @@ export function PickupList({ rows, onResolve }: PickupListProps) {
   return (
     <div className="flex flex-col gap-2">
       <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
+        <SearchInput label="Reference or name" value={search} onChange={changeSearch} />
         <Select value={branchId} items={BRANCH_ITEMS} onValueChange={changeBranch}>
           <SelectTrigger size="sm" aria-label="Branch" className="shrink-0 text-[13px]">
             <BranchesIcon className="size-4 text-muted-foreground" />
@@ -77,15 +87,7 @@ export function PickupList({ rows, onResolve }: PickupListProps) {
       </div>
       <Card className="gap-0 py-0">
         <PickupTable rows={pageRows} onOpen={openPickup} />
-        <CursorPager
-          page={page}
-          limit={limit}
-          count={pageRows.length}
-          hasNextPage={matches.length > page * limit}
-          onPrevious={() => setPage(page - 1)}
-          onNext={() => setPage(page + 1)}
-          onLimitChange={changeLimit}
-        />
+        <Pager page={page} limit={limit} total={matches.length} onPageChange={setPage} onLimitChange={changeLimit} />
       </Card>
       {opened && (
         <PickupDialog

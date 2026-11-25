@@ -23,6 +23,7 @@ export function PickupTable({ rows, onOpen }: PickupTableProps) {
           <TableHead className={`${HEAD} text-right`}>Amount</TableHead>
           <TableHead className={HEAD}>Status</TableHead>
           <TableHead className={HEAD}>Branch</TableHead>
+          <TableHead className={HEAD}>Claimed by</TableHead>
           <TableHead className={HEAD}>Reference</TableHead>
           <TableHead className={HEAD}>Claimed</TableHead>
         </TableRow>
@@ -30,7 +31,7 @@ export function PickupTable({ rows, onOpen }: PickupTableProps) {
       <TableBody>
         {rows.length === 0 && (
           <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={6}><PanelEmpty title="No pickups match" detail="Try another status or branch." /></TableCell>
+            <TableCell colSpan={7}><PanelEmpty title="No pickups match" detail="Try another status or branch." /></TableCell>
           </TableRow>
         )}
         {rows.map((row) => (
@@ -61,6 +62,7 @@ export function PickupTable({ rows, onOpen }: PickupTableProps) {
               </span>
             </TableCell>
             <TableCell className="px-4">{row.branch.name}</TableCell>
+            <TableCell className="px-4">{row.claimedBy.name}</TableCell>
             <TableCell className="px-4 font-mono text-xs text-muted-foreground">{row.reference}</TableCell>
             <TableCell className="px-4 text-muted-foreground tabular-nums">{formatDay(row.claimedAt)}, {formatTime(row.claimedAt)}</TableCell>
           </TableRow>
