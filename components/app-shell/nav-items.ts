@@ -30,7 +30,7 @@ const BUREAU_SECTIONS: NavSection[] = [
     label: "Operations",
     items: [
       { title: "Transfers", icon: TransfersIcon, href: "/transfers" },
-      { title: "Cash Pickup", icon: CashPickupIcon, roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
+      { title: "Cash Pickup", icon: CashPickupIcon, href: "/cash-pickup", roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
     ],
   },
   {

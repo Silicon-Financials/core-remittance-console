@@ -62,6 +62,7 @@ Reuse these before making a new one.
 - **[PanelEmpty](components/panel-empty.tsx)** is the empty state: a title and one line saying what will appear or what to change.
 - **[Segmented](components/overview/segmented.tsx)** switches a view or range.
 - **[CursorPager](components/cursor-pager.tsx)** is the footer for cursor-paged tables: previous, next and rows per page. Cursor endpoints return no total, so it shows no page count.
+- **[FilterChips](components/filter-chips.tsx)**, **[FactRow](components/fact-row.tsx)** and **[RecordSummary](components/record-summary.tsx)** are the filter row, dialog fact rows and reason-dialog summary.
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
 - **Money** uses [formatMinor](lib/money.ts) on the API's digit strings. **Dates** use [lib/date.ts](lib/date.ts).
@@ -87,19 +88,19 @@ Transfers is the pattern for list pages: PageHeader, filter row, table card, pag
 
 - **Table:** `4f47d809ee94b0f388e38a6eb151ea76.webp` guides the header row, separators, row rhythm and the two-line first cell. Treat its title, search bar and surrounding chrome as outside the pattern. The whole row opens the record. Right-align money, show the currency, and put status text beside its dot. Wide tables scroll inside their card.
 - **Filter row:** from `d31039181e4bdebd3a1d9eefa8b6a149.webp`: a compact date select, a divider, then one chip per status. It scrolls sideways on narrow screens. Changing a filter returns to page 1.
-- **Offer only what the API serves.** Add search, sorting or totals when the endpoint supports them.
+- **Design the page staff need.** Include search, totals and names on sample data. Backend gaps are found and filled when the slice is wired.
 
 ## Dialogs, details, and feedback
 
 - **Form dialog** — `b6b4346a8d96530ba9bfc9ab67de40f1.webp` guides the compact form, grouped fields, and clear footer actions.
-- **Reason dialog** — sensitive actions open [ReasonDialog](components/transfer/reason-dialog.tsx) over the record, with a summary of the record and a required reason of 5 to 500 characters, matching the API. The record behind it dims.
+- **Reason dialog** — sensitive actions open [ReasonDialog](components/reason-dialog.tsx) over the record, with a summary of the record and a required reason of 5 to 500 characters, matching the API. The record behind it dims.
 - **Focused prompt** — `862dba8d2a0659b49690946735e12fff.webp` guides the centred illustration, short explanation, primary action, and secondary dismiss action.
 - **Access and selection dialog** — `original-ed927c88ca310183edb97c52719a49a2.webp` guides the compact list, per-row controls, and separated footer.
 - **Upload dialog** — `original-08488d0f9a87b84a0dcb28fa0f98e660.webp` guides the drop zone, optional instructions, and footer.
-- **Record details** — use a centred shadcn/ui Dialog for detail views. Adapt the content order from `original-bb9acefc9905197312345a57ad5ca54c.webp`: title and status, label/value rows, summary, then timeline or related records in a scrollable body. Keep this as a modal, with the table context visible behind it. Give dialogs a bounded height, keyboard focus management, and a clear close action. [TransferDialog](components/transfer/transfer-dialog.tsx) is the pattern: a close and copy bar, facts with icons, a tinted Amounts block, tabs, and a footer that appears only when an action is allowed. Its body scrolls without a visible scrollbar and fades at the bottom edge.
+- **Record details** — use a centred shadcn/ui Dialog for detail views. Adapt the content order from `original-bb9acefc9905197312345a57ad5ca54c.webp`: title and status, label/value rows, summary, then timeline or related records in a scrollable body. Keep this as a modal, with the table context visible behind it. Give dialogs a bounded height, keyboard focus management, and a clear close action. [RecordDialog](components/record-dialog.tsx) is the frame and [TransferDialog](components/transfer/transfer-dialog.tsx) the pattern: a close and copy bar, facts with icons, a tinted Amounts block, tabs, and a footer that appears only when an action is allowed. Its body scrolls without a visible scrollbar and fades at the bottom edge.
 - **Progressive flows** — `4dda84a91a3ecaf47d2c21268137e8c7.webp` guides task lists and progress indicators when a flow has meaningful steps.
 - **Toast** — use React Hot Toast and `be8ed8212c74b9073108ff36bd5b3cfe.webp` for the compact surface, icon, concise message, and optional action or dismiss control. Theme the toast with the same tokens. Keep validation close to its fields.
-- Cash pickup actions retain separate **Claim pickup** and **Confirm cash handed over** controls and show the claim and branch before staff act.
+- Cash pickup actions retain separate **Claim pickup** and **Confirm cash handed over** controls and show the claim and branch before staff act. [Cash Pickup](components/cash-pickup) is the pattern for a progressive flow: the action card beside a step list from `4dda84a91a3ecaf47d2c21268137e8c7.webp`.
 
 ## Roadmap
 
@@ -107,6 +108,7 @@ Each step is built with sample data, reviewed against its references in both the
 
 1. Shell: built.
 2. Overview: built with sample data.
-3. Transfers: built with sample data, awaiting review.
-4. Next: Cash Pickup, then the remaining pages in sidebar order.
-5. Wiring starts after the pages are approved, following the endpoint review process in the global Claude instructions: TanStack Query for server state, Axios for HTTP, Zustand for shared UI state. A slice's sample file is deleted when it is wired.
+3. Transfers: built with sample data.
+4. Cash Pickup: built with sample data, awaiting review.
+5. Next: Customers, then the remaining pages in sidebar order.
+6. Wiring starts after the pages are approved, following the endpoint review process in the global Claude instructions: TanStack Query for server state, Axios for HTTP, Zustand for shared UI state. A slice's sample file is deleted when it is wired.
