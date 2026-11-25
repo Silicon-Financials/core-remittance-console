@@ -18,7 +18,12 @@ export function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <TooltipProvider>{children}</TooltipProvider>
       </ThemeProvider>
-      <Toaster />
+      <Toaster
+        toastOptions={{
+          className: "text-[13px]",
+          style: { background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)" },
+        }}
+      />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

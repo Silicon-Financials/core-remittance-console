@@ -17,11 +17,11 @@ export function ThemeSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Change theme" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Change theme" className="text-muted-foreground" />}>
         <SunIcon className="dark:hidden" />
         <MoonIcon className="hidden dark:block" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-36">
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
           <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>

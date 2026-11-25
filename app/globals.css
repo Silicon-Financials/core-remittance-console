@@ -19,6 +19,8 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
+  --color-inflow: #31cb7e;
+  --color-outflow: #ec4f4d;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -45,7 +47,7 @@
   --color-neutral: var(--neutral);
   --color-neutral-foreground: var(--neutral-foreground);
   --spacing-sidebar: 216px;
-  --spacing-topbar: 52px;
+  --spacing-topbar: 47px;
   --spacing-table-row: 48px;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -58,34 +60,34 @@
 
 :root {
   color-scheme: light;
-  --background: #f6f7f9;
-  --foreground: #181b25;
+  --background: #f4f6f8;
+  --foreground: oklch(0.145 0 0);
   --card: #ffffff;
-  --card-foreground: #181b25;
+  --card-foreground: oklch(0.145 0 0);
   --popover: #ffffff;
-  --popover-foreground: #181b25;
-  --primary: #4354d8;
-  --primary-hover: #3544bb;
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #5466f6;
+  --primary-hover: #4354d8;
   --primary-foreground: #ffffff;
-  --secondary: #eef0f4;
-  --secondary-foreground: #181b25;
-  --muted: #eef0f4;
-  --muted-foreground: #505866;
-  --accent: #eef0f4;
-  --accent-foreground: #181b25;
+  --secondary: #eceef1;
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: #eceef1;
+  --muted-foreground: #62656a;
+  --accent: #eceef1;
+  --accent-foreground: oklch(0.145 0 0);
   --destructive: #922c2a;
-  --border: #dfe2e9;
-  --input: #7a8394;
-  --ring: #4354d8;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: #5466f6;
   --chart-1: #5466f6;
-  --sidebar: #fafafb;
-  --sidebar-foreground: #181b25;
-  --sidebar-primary: #4354d8;
+  --sidebar: #f4f6f8;
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: #5466f6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef0f4;
-  --sidebar-accent-foreground: #181b25;
-  --sidebar-border: #dfe2e9;
-  --sidebar-ring: #4354d8;
+  --sidebar-accent: #e9ebee;
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: #5466f6;
   --success: #e5f3ec;
   --success-foreground: #176047;
   --warning: #fff0d6;
@@ -94,38 +96,38 @@
   --critical-foreground: #922c2a;
   --neutral: #edf0f5;
   --neutral-foreground: #3e485a;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #101014;
-  --foreground: #f0f0f4;
-  --card: #17171d;
-  --card-foreground: #f0f0f4;
-  --popover: #17171d;
-  --popover-foreground: #f0f0f4;
-  --primary: #4354d8;
-  --primary-hover: #3d4ccb;
+  --background: #060508;
+  --foreground: oklch(0.985 0 0);
+  --card: #18181c;
+  --card-foreground: oklch(0.985 0 0);
+  --popover: #18181c;
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: #5466f6;
+  --primary-hover: #4354d8;
   --primary-foreground: #ffffff;
-  --secondary: #202129;
-  --secondary-foreground: #f0f0f4;
-  --muted: #202129;
-  --muted-foreground: #a4a8b5;
-  --accent: #202129;
-  --accent-foreground: #f0f0f4;
+  --secondary: #2d2d31;
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: #2d2d31;
+  --muted-foreground: #9c9ca1;
+  --accent: #2d2d31;
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: #ffa3aa;
-  --border: #2c2e38;
-  --input: #666d80;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
   --ring: #8e9aff;
-  --chart-1: #5466f6;
-  --sidebar: #0d0d11;
-  --sidebar-foreground: #f0f0f4;
-  --sidebar-primary: #4354d8;
+  --chart-1: #6b7bff;
+  --sidebar: #060508;
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: #5466f6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #202129;
-  --sidebar-accent-foreground: #f0f0f4;
-  --sidebar-border: #2c2e38;
+  --sidebar-accent: #2d2d31;
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: #8e9aff;
   --success: #172e27;
   --success-foreground: #83dcad;
@@ -147,4 +149,22 @@
   html {
     @apply font-sans;
   }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Unlayered: Apex injects its stylesheet unlayered, which beats any @layer rule. */
+.apexcharts-canvas .apexcharts-tooltip.apexcharts-tooltip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+}
+
+/* Unlayered: shadcn's menu, select and command items carry a cursor-default utility. */
+:is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]):not([data-disabled="true"], [data-disabled=""]) {
+  cursor: pointer;
 }
