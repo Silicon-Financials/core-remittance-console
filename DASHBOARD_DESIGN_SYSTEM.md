@@ -14,11 +14,30 @@ Place the reference folder beside the frontend and backend folders at the projec
 
 ### Bureau workspace
 
+Group names in bold are labels, not links. Every item beneath one is its own sidebar entry and its own page. Overview stands alone.
+
 - **Overview**
-- **Operations** — Transfers, Cash Pickup
-- **Customers** — Customers, KYC Review
-- **Finance** — Ledger, Liquidity, Settlement, Reconciliation
-- **Settings** — Corridors, Pricing, Currency Limits, Partner Connections, Branches, Staff & Invitations, Business Verification (KYB), Audit Log
+- **Operations**
+  - Transfers
+  - Cash Pickup
+- **Customers**
+  - Customers
+  - KYC Review
+- **Finance**
+  - Ledger
+  - Liquidity
+  - Settlement
+  - Reconciliation
+- **Settings**
+  - Corridors
+  - Pricing
+  - Currency Limits
+  - Partner Connections
+  - Branches
+  - Staff
+  - Invitations
+  - Business Verification (KYB)
+  - Audit Log
 
 ### Platform workspace
 
@@ -30,7 +49,7 @@ Keep this order in the desktop sidebar and mobile drawer. Show entries according
 
 ## Theme and typography
 
-- Use [dashboard.tokens.css](dashboard.tokens.css) as the shared source for light and dark colours, button states, focus, layout, and status tones. Map the semantic variables to shadcn/ui. Use light as the base and the `.dark` class for dark overrides.
+- Use [globals.css](app/globals.css) as the shared source for light and dark colours, button states, focus, layout, and status tones, under shadcn/ui variable names. [dashboard.tokens.css](dashboard.tokens.css) is the original value reference and is not imported. Use light as the base and the `.dark` class for dark overrides.
 - Use the compact sans-serif typography in `7aceabd688f0a293d04336e1ddae90c6.webp` as the primary reference. The invoice typography in `9abf8861d18485de6affec27283d526c.webp` is the alternative. **Geist** is the starting family across both themes, chosen as a visual approximation. Use tabular numerals for money and counts.
 - Start at 26/34 for page headings, 16/24 for section headings, 14/20 for body, and 12/16 for metadata and table headings. Use SVG icons and SVG artwork for any illustrations or complex interface graphics.
 
