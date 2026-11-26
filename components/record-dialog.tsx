@@ -25,7 +25,7 @@ export function RecordDialog({ title, reference, isOpen, onOpenChange, children,
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[min(760px,calc(100svh-2rem))] flex-col gap-0 overflow-hidden p-0 after:pointer-events-none after:absolute after:inset-0 after:bg-black/50 after:opacity-0 after:transition-opacity data-nested-dialog-open:after:opacity-100 sm:max-w-[560px]"
+        className="flex max-h-[min(760px,calc(100svh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-[560px]"
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b px-3">
           <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Close" />}><XIcon /></DialogClose>

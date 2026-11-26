@@ -62,7 +62,7 @@ Reuse these before making a new one.
 - **[PanelEmpty](components/panel-empty.tsx)** is the empty state: a title and one line saying what will appear or what to change.
 - **[Segmented](components/overview/segmented.tsx)** switches a view or range.
 - **[Pager](components/pager.tsx)** is the table footer: page of pages, rows per page and result count. **[SearchInput](components/search-input.tsx)** opens the filter row.
-- **[FilterChips](components/filter-chips.tsx)**, **[FactRow](components/fact-row.tsx)** and **[RecordSummary](components/record-summary.tsx)** are the filter row, dialog fact rows and reason-dialog summary.
+- **[FilterChips](components/filter-chips.tsx)**, and **[FactRow](components/fact-row.tsx)** are the filter row and dialog fact rows.
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
 - **Money** uses [formatMinor](lib/money.ts) on the API's digit strings. **Dates** use [lib/date.ts](lib/date.ts).
@@ -93,7 +93,7 @@ Transfers is the pattern for list pages: PageHeader, filter row, table card, pag
 ## Dialogs, details, and feedback
 
 - **Form dialog** — `b6b4346a8d96530ba9bfc9ab67de40f1.webp` guides the compact form, grouped fields, and clear footer actions.
-- **Reason dialog** — sensitive actions open [ReasonDialog](components/reason-dialog.tsx) over the record, with a summary of the record and a required reason of 5 to 500 characters, matching the API. The record behind it dims.
+- **Confirmation** — sensitive actions close the record, then open one [ConfirmDialog](components/confirm-dialog.tsx) in the focused-prompt style below: never a dialog on a dialog. Where the API needs a reason (5 to 500 characters, kept in the audit log), staff tap a preset; "Other" opens a text field.
 - **Focused prompt** — `862dba8d2a0659b49690946735e12fff.webp` guides the centred illustration, short explanation, primary action, and secondary dismiss action.
 - **Access and selection dialog** — `original-ed927c88ca310183edb97c52719a49a2.webp` guides the compact list, per-row controls, and separated footer.
 - **Upload dialog** — `original-08488d0f9a87b84a0dcb28fa0f98e660.webp` guides the drop zone, optional instructions, and footer.

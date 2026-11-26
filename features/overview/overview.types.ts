@@ -40,6 +40,7 @@ export interface RecentTransfer {
 
 export interface OverviewException {
   tag: string;
+  href?: string;
   text: string;
   age: string;
 }

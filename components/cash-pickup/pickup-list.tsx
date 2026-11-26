@@ -4,16 +4,21 @@ import { useState } from "react";
 
 import { FilterChips } from "@/components/filter-chips";
 import { BranchesIcon } from "@/components/icons/settings-icons";
+import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { CashPickupIcon } from "@/components/icons/operations-icons";
 import { Pager } from "@/components/pager";
 import { SearchInput } from "@/components/search-input";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { PICKUP_ACTIONS, type PickupAction } from "@/features/cash-pickup/cash-pickup.actions";
 import { PICKUP_STATUS } from "@/features/cash-pickup/cash-pickup.labels";
 import { SAMPLE_BRANCHES } from "@/features/cash-pickup/cash-pickup.sample";
 import type { PickupOutcome, PickupRow, PickupStatus } from "@/features/cash-pickup/cash-pickup.types";
 import { matchesSearch } from "@/lib/search";
 import { PickupDialog } from "./pickup-dialog";
+import { PickupSummary } from "./pickup-summary";
 import { PickupTable } from "./pickup-table";
 
 const ANY_BRANCH = "any";
@@ -30,11 +35,14 @@ interface PickupListProps {
 export function PickupList({ rows, onResolve }: PickupListProps) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<PickupStatus | null>(null);
-  const [branchId, setBranchId] = useState(ANY_BRANCH);
+  // Tellers are held to their own branch; admins and finance choose.
+  const isTeller = SAMPLE_SESSION.bureau.role === "OPERATIONS";
+  const [branchId, setBranchId] = useState(isTeller ? SAMPLE_SESSION.branch.id : ANY_BRANCH);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PickupAction | null>(null);
 
   const matches = rows.filter((row) => {
     if (status !== null && row.status !== status) return false;
@@ -69,20 +77,35 @@ export function PickupList({ rows, onResolve }: PickupListProps) {
     setOpen(true);
   };
 
+  // The record closes first, so the confirmation never stacks on it.
+  const startAction = (action: PickupAction) => {
+    setOpen(false);
+    setPendingAction(action);
+  };
+
+  const finishAction = (reason: string | null) => {
+    if (opened && pendingAction) onResolve(opened.id, PICKUP_ACTIONS[pendingAction].outcome, reason);
+    setPendingAction(null);
+  };
+
   return (
     <div className="flex flex-col gap-2">
       <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
         <SearchInput label="Reference or name" value={search} onChange={changeSearch} />
-        <Select value={branchId} items={BRANCH_ITEMS} onValueChange={changeBranch}>
-          <SelectTrigger size="sm" aria-label="Branch" className="shrink-0 text-[13px]">
-            <BranchesIcon className="size-4 text-muted-foreground" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {BRANCH_ITEMS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Separator orientation="vertical" className="h-5 self-center!" />
+        {!isTeller && (
+          <>
+            <Select value={branchId} items={BRANCH_ITEMS} onValueChange={changeBranch}>
+              <SelectTrigger size="sm" aria-label="Branch" className="shrink-0 text-[13px]">
+                <BranchesIcon className="size-4 text-muted-foreground" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {BRANCH_ITEMS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Separator orientation="vertical" className="h-5 self-center!" />
+          </>
+        )}
         <FilterChips label="Filter by status" value={status} options={PICKUP_STATUS} onChange={changeStatus} />
       </div>
       <Card className="gap-0 py-0">
@@ -95,7 +118,16 @@ export function PickupList({ rows, onResolve }: PickupListProps) {
           row={opened}
           isOpen={isOpen}
           onOpenChange={setOpen}
-          onResolve={(outcome, reason) => onResolve(opened.id, outcome, reason)}
+          onAction={startAction}
+        />
+      )}
+      {opened && pendingAction && (
+        <ConfirmDialog
+          {...PICKUP_ACTIONS[pendingAction]}
+          icon={CashPickupIcon}
+          summary={<PickupSummary amountMinor={opened.amountMinor} currency={opened.currency} beneficiaryName={opened.beneficiaryName} />}
+          onConfirm={finishAction}
+          onClose={() => setPendingAction(null)}
         />
       )}
     </div>

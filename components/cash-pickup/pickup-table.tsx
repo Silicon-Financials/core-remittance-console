@@ -2,6 +2,8 @@ import { PanelEmpty } from "@/components/panel-empty";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ID_TYPE, PICKUP_STATUS } from "@/features/cash-pickup/cash-pickup.labels";
+import { hoursOpen, isStaleClaim } from "@/features/cash-pickup/cash-pickup.rules";
+import { SAMPLE_PICKUP_NOW } from "@/features/cash-pickup/cash-pickup.sample";
 import type { PickupRow } from "@/features/cash-pickup/cash-pickup.types";
 import { formatDay, formatTime } from "@/lib/date";
 import { initialsOf } from "@/lib/initials";
@@ -59,6 +61,9 @@ export function PickupTable({ rows, onOpen }: PickupTableProps) {
               <span className="flex items-center gap-2">
                 <span className={`size-1.5 rounded-full ${PICKUP_STATUS[row.status].dot}`} />
                 {PICKUP_STATUS[row.status].label}
+                {isStaleClaim(row, SAMPLE_PICKUP_NOW) && (
+                  <span className="rounded-md bg-warning px-1.5 text-xs leading-5 text-warning-foreground">{hoursOpen(row, SAMPLE_PICKUP_NOW)}h open</span>
+                )}
               </span>
             </TableCell>
             <TableCell className="px-4">{row.branch.name}</TableCell>

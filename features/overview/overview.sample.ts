@@ -1,3 +1,5 @@
+import { hoursOpen, isStaleClaim } from "@/features/cash-pickup/cash-pickup.rules";
+import { SAMPLE_PICKUP_NOW, SAMPLE_PICKUP_ROWS } from "@/features/cash-pickup/cash-pickup.sample";
 import type {
   CorridorSummary, OverviewException, OverviewMetric, OverviewRange, RecentTransfer, TransferPoint,
 } from "./overview.types";
@@ -53,10 +55,13 @@ export const SAMPLE_TRANSFERS: RecentTransfer[] = [
   { reference: "8PC2KT6B1XYM", customer: "Ousman Njie", email: "ousman@example.com", status: "FAILED", createdAt: "Nov 25, 12:58", amount: "3,400.00", currency: "GMD" },
 ];
 
+const staleClaims = SAMPLE_PICKUP_ROWS.filter((pickup) => isStaleClaim(pickup, SAMPLE_PICKUP_NOW));
+const oldestClaimHours = Math.max(...staleClaims.map((pickup) => hoursOpen(pickup, SAMPLE_PICKUP_NOW)));
+
 export const SAMPLE_EXCEPTIONS: OverviewException[] = [
+  { tag: "PICKUP", text: `${staleClaims.length} cash claims open over 4 hours`, age: `${oldestClaimHours}h`, href: "/cash-pickup" },
   { tag: "HELD", text: "Payout held, beneficiary name mismatch", age: "12m" },
   { tag: "RECON", text: "Statement line has no transfer", age: "1h" },
   { tag: "FUNDS", text: "XOF float below its buffer", age: "3h" },
-  { tag: "PICKUP", text: "Claimed cash not confirmed", age: "4h" },
   { tag: "KYC", text: "Expired document on an active customer", age: "6h" },
 ];

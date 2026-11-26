@@ -2,17 +2,31 @@
 
 import { useState } from "react";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { TransfersIcon } from "@/components/icons/operations-icons";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { Card } from "@/components/ui/card";
 import { SAMPLE_NOW, SAMPLE_TRANSFER_ROWS } from "@/features/transfer/transfer.sample";
+import { TRANSFER_ACTIONS, type TransferAction } from "@/features/transfer/transfer.actions";
 import type { TransferRow, TransferStatus } from "@/features/transfer/transfer.types";
+import { formatMinor } from "@/lib/money";
 import { matchesSearch } from "@/lib/search";
+import { toast } from "@/lib/toast";
 import { TransferDialog } from "./transfer-dialog";
 import { TransferTable } from "./transfer-table";
 import { TransferToolbar, type TransferPeriod } from "./transfer-toolbar";
 
 const DAY = 86_400_000;
+
+function TransferSummary({ row }: { row: TransferRow }) {
+  return (
+    <>
+      {formatMinor(row.receiveAmountMinor, row.receiveCurrency)} {row.receiveCurrency}
+      <span className="text-muted-foreground"> to {row.beneficiaryName}</span>
+    </>
+  );
+}
 
 export function TransfersView() {
   const [search, setSearch] = useState("");
@@ -22,6 +36,7 @@ export function TransfersView() {
   const [limit, setLimit] = useState(20);
   const [opened, setOpened] = useState<TransferRow | null>(null);
   const [isOpen, setOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<TransferAction | null>(null);
 
   const from = period === "any" ? 0 : SAMPLE_NOW - Number(period) * DAY;
   const matches = SAMPLE_TRANSFER_ROWS.filter((row) => {
@@ -56,6 +71,17 @@ export function TransfersView() {
     setOpen(true);
   };
 
+  // The record closes first, so the confirmation never stacks on it.
+  const startAction = (action: TransferAction) => {
+    setOpen(false);
+    setPendingAction(action);
+  };
+
+  const finishAction = () => {
+    toast("Sample data: nothing was sent");
+    setPendingAction(null);
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Transfers" description="Every transfer in this bureau, newest first." />
@@ -74,7 +100,16 @@ export function TransfersView() {
         </Card>
       </div>
       {/* `opened` outlives `isOpen`, so the content stays put while the dialog animates out. */}
-      {opened && <TransferDialog key={opened.id} row={opened} isOpen={isOpen} onOpenChange={setOpen} />}
+      {opened && <TransferDialog key={opened.id} row={opened} isOpen={isOpen} onOpenChange={setOpen} onAction={startAction} />}
+      {opened && pendingAction && (
+        <ConfirmDialog
+          {...TRANSFER_ACTIONS[pendingAction]}
+          icon={TransfersIcon}
+          summary={<TransferSummary row={opened} />}
+          onConfirm={finishAction}
+          onClose={() => setPendingAction(null)}
+        />
+      )}
     </div>
   );
 }

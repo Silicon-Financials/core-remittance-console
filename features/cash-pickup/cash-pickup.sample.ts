@@ -6,7 +6,7 @@ import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import type { PickupBranch, PickupIdType, PickupLookup, PickupOutcome, PickupRow, PickupStaff, PickupStatus } from "./cash-pickup.types";
 
 // Stand-in until the cash pickup slice is wired; delete with it.
-const NOW = Date.UTC(2026, 10, 25, 15);
+export const SAMPLE_PICKUP_NOW = Date.UTC(2026, 10, 25, 15);
 const MINUTE = 60_000;
 const STATUSES: PickupStatus[] = ["CLAIMED", "CONFIRMED", "CONFIRMED", "RELEASED", "CONFIRMED"];
 const ID_TYPES: PickupIdType[] = ["NATIONAL_ID", "PASSPORT", "DRIVING_LICENCE"];
@@ -25,9 +25,9 @@ const FUNDED_TRANSFERS = [
   { transferId: "funded-2", reference: "3NV8HJ5W0CZE", beneficiaryName: "Kaddy Sowe", amountMinor: "620000", isReady: false },
 ];
 
-const INITIAL_ROWS: PickupRow[] = Array.from({ length: 28 }, (_, index) => {
+export const SAMPLE_PICKUP_ROWS: PickupRow[] = Array.from({ length: 28 }, (_, index) => {
   const status = STATUSES[index % STATUSES.length];
-  const claimedAt = NOW - (index * 47 + 12) * MINUTE;
+  const claimedAt = SAMPLE_PICKUP_NOW - (index * 47 + 12) * MINUTE;
   const staff = STAFF[index % STAFF.length];
   const isResolved = status !== "CLAIMED";
   return {
@@ -55,7 +55,7 @@ const paymentOf = (fullName: string, amountMinor: string) => ({
 });
 
 export const useSamplePickups = () => {
-  const [rows, setRows] = useState(INITIAL_ROWS);
+  const [rows, setRows] = useState(SAMPLE_PICKUP_ROWS);
   const { user, bureau } = SAMPLE_SESSION;
 
   const lookUp = (reference: string): PickupLookup | null => {
@@ -96,7 +96,7 @@ export const useSamplePickups = () => {
       status: "CLAIMED",
       idType,
       claimedBy: { id: user.id, name: user.name },
-      claimedAt: new Date(NOW).toISOString(),
+      claimedAt: new Date(SAMPLE_PICKUP_NOW).toISOString(),
       resolvedBy: null,
       resolvedAt: null,
       resolutionReason: null,
@@ -112,7 +112,7 @@ export const useSamplePickups = () => {
   const resolve = (pickupId: string, outcome: PickupOutcome, reason: string | null) => {
     const resolvedRows = rows.map((row) => {
       if (row.id !== pickupId) return row;
-      return { ...row, status: outcome, resolvedBy: { id: user.id, name: user.name }, resolvedAt: new Date(NOW).toISOString(), resolutionReason: reason };
+      return { ...row, status: outcome, resolvedBy: { id: user.id, name: user.name }, resolvedAt: new Date(SAMPLE_PICKUP_NOW).toISOString(), resolutionReason: reason };
     });
     setRows(resolvedRows);
   };
