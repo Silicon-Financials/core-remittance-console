@@ -33,7 +33,7 @@ export function TransferDialog({ row, isOpen, onOpenChange, onAction }: Transfer
   return (
     <RecordDialog
       title={`${customer.legalName} to ${beneficiary.fullName}`}
-      reference={transfer.reference}
+      copy={{ label: "Reference", value: transfer.reference }}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       footer={footer}

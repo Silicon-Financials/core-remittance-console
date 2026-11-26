@@ -7,7 +7,8 @@ import { toast } from "@/lib/toast";
 
 interface RecordDialogProps {
   title: string;
-  reference: string;
+  /** What the copy button copies, e.g. a reference or an email. */
+  copy: { label: string; value: string };
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   children: ReactNode;
@@ -15,10 +16,10 @@ interface RecordDialogProps {
   footer?: ReactNode;
 }
 
-export function RecordDialog({ title, reference, isOpen, onOpenChange, children, footer }: RecordDialogProps) {
-  const copyReference = async () => {
-    await navigator.clipboard.writeText(reference);
-    toast.success("Reference copied");
+export function RecordDialog({ title, copy, isOpen, onOpenChange, children, footer }: RecordDialogProps) {
+  const copyValue = async () => {
+    await navigator.clipboard.writeText(copy.value);
+    toast.success(`${copy.label} copied`);
   };
 
   return (
@@ -29,7 +30,7 @@ export function RecordDialog({ title, reference, isOpen, onOpenChange, children,
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b px-3">
           <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Close" />}><XIcon /></DialogClose>
-          <Button variant="ghost" size="icon-sm" aria-label="Copy reference" className="text-muted-foreground" onClick={copyReference}>
+          <Button variant="ghost" size="icon-sm" aria-label={`Copy ${copy.label.toLowerCase()}`} className="text-muted-foreground" onClick={copyValue}>
             <CopyIcon />
           </Button>
         </div>

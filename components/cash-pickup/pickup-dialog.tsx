@@ -40,7 +40,7 @@ export function PickupDialog({ row, isOpen, onOpenChange, onAction }: PickupDial
   }
 
   return (
-    <RecordDialog title={`${amount} to ${row.beneficiaryName}`} reference={row.reference} isOpen={isOpen} onOpenChange={onOpenChange} footer={footer}>
+    <RecordDialog title={`${amount} to ${row.beneficiaryName}`} copy={{ label: "Reference", value: row.reference }} isOpen={isOpen} onOpenChange={onOpenChange} footer={footer}>
       <dl className="mt-4 px-5 text-sm">
         <FactRow icon={StatusIcon} label="Status">
           <span className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[13px] leading-6 font-medium ${badge}`}>

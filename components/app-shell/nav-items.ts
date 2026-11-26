@@ -36,8 +36,8 @@ const BUREAU_SECTIONS: NavSection[] = [
   {
     label: "Customers",
     items: [
-      { title: "Customers", icon: CustomersIcon, roles: ["COMPLIANCE", "ADMIN"] },
-      { title: "KYC Review", icon: KycReviewIcon, roles: ["ADMIN", "COMPLIANCE"] },
+      { title: "Customers", icon: CustomersIcon, href: "/customers", roles: ["COMPLIANCE", "ADMIN"] },
+      { title: "KYC Review", icon: KycReviewIcon, href: "/kyc-review", roles: ["ADMIN", "COMPLIANCE"] },
     ],
   },
   {

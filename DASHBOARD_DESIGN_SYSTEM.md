@@ -63,6 +63,8 @@ Reuse these before making a new one.
 - **[Segmented](components/overview/segmented.tsx)** switches a view or range.
 - **[Pager](components/pager.tsx)** is the table footer: page of pages, rows per page and result count. **[SearchInput](components/search-input.tsx)** opens the filter row.
 - **[FilterChips](components/filter-chips.tsx)**, and **[FactRow](components/fact-row.tsx)** are the filter row and dialog fact rows.
+- **[StatColumn](components/stat-column.tsx)** is one column of an analytics card (label, figure, chart), from `dcdc387df0270974ed295b4e06fe3f79.webp`. Customers and KYC Review open with one; [Sparkline](components/charts/sparkline.tsx) draws its small charts.
+- **Review queues** use a split desk, list beside file, as on KYC Review, instead of a table and dialog.
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
 - **Money** uses [formatMinor](lib/money.ts) on the API's digit strings. **Dates** use [lib/date.ts](lib/date.ts).
@@ -109,6 +111,7 @@ Each step is built with sample data, reviewed against its references in both the
 1. Shell: built.
 2. Overview: built with sample data.
 3. Transfers: built with sample data.
-4. Cash Pickup: built with sample data, awaiting review.
-5. Next: Customers, then the remaining pages in sidebar order.
-6. Wiring starts after the pages are approved, following the endpoint review process in the global Claude instructions: TanStack Query for server state, Axios for HTTP, Zustand for shared UI state. A slice's sample file is deleted when it is wired.
+4. Cash Pickup: built with sample data.
+5. Customers and KYC Review: built with sample data, awaiting review.
+6. Next: Ledger, then the remaining pages in sidebar order.
+7. Wiring starts after the pages are approved, following the endpoint review process in the global Claude instructions: TanStack Query for server state, Axios for HTTP, Zustand for shared UI state. A slice's sample file is deleted when it is wired.
