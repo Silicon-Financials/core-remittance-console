@@ -6,16 +6,13 @@ import { Card } from "@/components/ui/card";
 import type { LedgerSummary } from "@/features/ledger/ledger.types";
 import { formatMinor } from "@/lib/money";
 
-export function LedgerStats({ summary, currency, environment }: { summary: LedgerSummary; currency: string; environment: string }) {
+export function LedgerStats({ summary, currency }: { summary: LedgerSummary; currency: string }) {
   const isBalanced = summary.totalDebitsMinor === summary.totalCreditsMinor;
   const amount = (minor: string) => formatMinor(minor, currency);
 
   return (
     <Card className="@container/stats gap-4 px-5 py-5">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-base font-medium">Books in {currency}</h2>
-        <span className="text-xs text-muted-foreground">{environment === "LIVE" ? "Live" : "Sandbox"}</span>
-      </div>
+      <h2 className="text-base font-medium">Books in {currency}</h2>
       <div className="grid gap-5 @2xl/stats:grid-cols-4">
         <StatColumn label="Customer funds held" value={amount(summary.customerFundsMinor)}>
           <Sparkline type="area" label="Customer funds held, last 14 days" values={summary.dailyCustomerFunds} />

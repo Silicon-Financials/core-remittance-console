@@ -1,13 +1,11 @@
 export type AccountCode =
   | "CUSTOMER_FUNDS" | "FEES_DEFERRED" | "FEE_INCOME" | "FX_POSITION" | "PARTNER_CLEARING" | "SETTLEMENT_CASH" | "BRANCH_CASH";
-export type LedgerEnvironment = "LIVE" | "SANDBOX";
 export type PostingSide = "DEBIT" | "CREDIT";
 export type LedgerEvent = "COLLECTION_SUCCEEDED" | "PAYOUT_SUCCEEDED" | "SETTLEMENT_RECEIVED" | "SETTLEMENT_PAID" | "CASH_PAID_OUT";
 
 export interface LedgerAccount {
   id: string;
   code: AccountCode;
-  environment: LedgerEnvironment;
   currency: string;
   connection: { id: string; label: string } | null;
   branch: { id: string; name: string } | null;

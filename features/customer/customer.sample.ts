@@ -56,7 +56,7 @@ export const sampleCustomerBeneficiaries = (customer: CustomerRow): CustomerBene
     return {
       id: `${customer.id}-beneficiary-${index}`,
       fullName: `${FIRST[(index + 5) % FIRST.length]} ${customer.legalName.split(" ")[1]}`,
-      country: index === 2 ? "SN" : "GM",
+      country: "GM",
       payoutMethod,
       provider: PROVIDER[payoutMethod],
       destinationLast4: payoutMethod === "CASH_PICKUP" ? null : String(4_000 + index * 731).slice(-4),

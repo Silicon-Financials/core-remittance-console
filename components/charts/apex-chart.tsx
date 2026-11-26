@@ -14,11 +14,11 @@ export const ApexChart = dynamic(() => import("react-apexcharts"), {
 // Apex writes SVG attributes, where var() and oklch never resolve. Flow and grid colours are sampled from the chart references.
 const INK = {
   dark: {
-    line: "#6b7bff", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#34343a", separator: "#242428", label: "#9c9ca1",
+    line: "#6b7bff", warn: "#f5b544", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#34343a", separator: "#242428", label: "#9c9ca1",
     active: "#8e9aff", pill: "#ffffff", pillText: "#0f1112", band: "#2d2d31", surface: "#18181c",
   },
   light: {
-    line: "#5466f6", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#dddee1", separator: "#ecedef", label: "#62656a",
+    line: "#5466f6", warn: "#d98e04", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#dddee1", separator: "#ecedef", label: "#62656a",
     active: "#4354d8", pill: "#0f1112", pillText: "#ffffff", band: "#eef0f4", surface: "#ffffff",
   },
 } as const;

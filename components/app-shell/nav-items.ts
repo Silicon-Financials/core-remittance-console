@@ -44,7 +44,7 @@ const BUREAU_SECTIONS: NavSection[] = [
     label: "Finance",
     items: [
       { title: "Ledger", icon: LedgerIcon, href: "/ledger", roles: ["ADMIN", "FINANCE"] },
-      { title: "Liquidity", icon: LiquidityIcon, roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
+      { title: "Liquidity", icon: LiquidityIcon, href: "/liquidity", roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
       { title: "Settlement", icon: SettlementIcon, roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
       { title: "Reconciliation", icon: ReconciliationIcon, roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
     ],

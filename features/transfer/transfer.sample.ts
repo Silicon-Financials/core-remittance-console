@@ -23,7 +23,7 @@ const CORRIDORS = [
   { send: "GBP", receive: "GMD", rate: "88.4500000000" },
   { send: "USD", receive: "GMD", rate: "70.1000000000" },
   { send: "EUR", receive: "GMD", rate: "76.2500000000" },
-  { send: "GMD", receive: "XOF", rate: "8.6000000000" },
+  { send: "SEK", receive: "GMD", rate: "6.4000000000" },
 ];
 
 const sampleReference = (index: number): string => {
@@ -37,7 +37,6 @@ const sampleReference = (index: number): string => {
 export const SAMPLE_TRANSFER_ROWS: TransferRow[] = Array.from({ length: 64 }, (_, index) => {
   const corridor = CORRIDORS[index % CORRIDORS.length];
   const sendMinor = 8_000 + ((index * 7_919) % 92_000);
-  const scale = corridor.receive === "XOF" ? 100 : 1;
   return {
     id: `sample-${index}`,
     reference: sampleReference(index),
@@ -46,7 +45,7 @@ export const SAMPLE_TRANSFER_ROWS: TransferRow[] = Array.from({ length: 64 }, (_
     sendCurrency: corridor.send,
     receiveCurrency: corridor.receive,
     sendAmountMinor: String(sendMinor),
-    receiveAmountMinor: String(Math.round((sendMinor * Number(corridor.rate)) / scale)),
+    receiveAmountMinor: String(Math.round(sendMinor * Number(corridor.rate))),
     beneficiaryName: BENEFICIARIES[index % BENEFICIARIES.length],
     customer: { id: `customer-${index % CUSTOMERS.length}`, legalName: CUSTOMERS[index % CUSTOMERS.length] },
   };
@@ -86,7 +85,7 @@ export const sampleTransferDetail = (row: TransferRow): TransferDetail => {
       receiveAmountMinor: row.receiveAmountMinor, customerRate: CORRIDORS[index % CORRIDORS.length].rate,
     },
     beneficiary: {
-      fullName: row.beneficiaryName, country: row.receiveCurrency === "XOF" ? "SN" : "GM",
+      fullName: row.beneficiaryName, country: "GM",
       provider: index % 2 === 0 ? "Wave" : "Trust Bank", destinationLast4: String(1000 + index * 137).slice(-4),
     },
   };
