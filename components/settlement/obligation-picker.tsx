@@ -26,7 +26,7 @@ export function ObligationPicker({ form }: { form: RecordPaymentForm }) {
           {form.picked.length > 0 && <span className="hidden sm:inline"> · {formatMinor(pickedTotal.toString(), form.currency)}</span>}
         </span>
       </div>
-      <ul className="no-scrollbar sm:max-h-56 sm:overflow-y-auto">
+      <ul className="no-scrollbar sm:max-h-56 sm:overflow-y-auto sm:mask-b-from-[calc(100%-1.5rem)] sm:pb-4">
         {visible.length === 0 && <li className="px-4 py-6 text-center text-[13px] text-muted-foreground">No outstanding items match.</li>}
         {visible.map((obligation) => {
           const isPicked = form.selectedIds.includes(obligation.id);

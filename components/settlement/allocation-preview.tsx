@@ -26,7 +26,8 @@ export function AllocationPreview({ preview, mode, currency }: AllocationPreview
     <div className="rounded-xl bg-muted/50 text-[13px]">
       <p className="px-4 pt-3 pb-2 text-xs text-muted-foreground">This payment will settle</p>
       {lines.length === 0 && <p className="px-4 pb-3">No item is due yet, so none of it is applied.</p>}
-      <ul>
+      {/* Same fade as RecordDialog: the padding sits under the mask, so the last row stays crisp. */}
+      <ul className="no-scrollbar sm:max-h-52 sm:overflow-y-auto sm:mask-b-from-[calc(100%-1.5rem)] sm:pb-4">
         {lines.map((line) => (
           <li key={line.obligation.id} className="flex items-center gap-3 border-t border-border/60 px-4 py-2">
             <span className="min-w-0 flex-1 font-mono text-xs">{line.obligation.transfer.reference}</span>
