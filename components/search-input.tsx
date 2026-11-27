@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { SearchIcon } from "lucide-react";
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -6,11 +7,12 @@ interface SearchInputProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  className?: string;
 }
 
-export function SearchInput({ label, value, onChange }: SearchInputProps) {
+export function SearchInput({ label, value, onChange, className }: SearchInputProps) {
   return (
-    <InputGroup className="h-7 w-60 shrink-0">
+    <InputGroup className={cn("h-7 w-60 shrink-0", className)}>
       <InputGroupAddon><SearchIcon className="size-3.5" /></InputGroupAddon>
       <InputGroupInput
         type="search"

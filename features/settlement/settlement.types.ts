@@ -54,3 +54,17 @@ export interface DueDay {
   date: string;
   count: number;
 }
+
+export interface AllocationLine {
+  obligation: SettlementObligation;
+  appliedMinor: bigint;
+  /** Still owed after this payment. */
+  leftMinor: bigint;
+  outcome: "CLEARED" | "PARTIAL" | "NOT_REACHED";
+}
+
+export interface AllocationPreview {
+  lines: AllocationLine[];
+  /** Money matched to no item: recorded, but left unexplained until a statement explains it. */
+  unmatchedMinor: bigint;
+}

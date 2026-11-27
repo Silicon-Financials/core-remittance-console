@@ -18,3 +18,13 @@ export const formatMinor = (amountMinor: string, currency: string): string => {
   if (exponent === 0) return whole;
   return `${whole}.${digits.slice(-exponent)}`;
 };
+
+/** A typed amount ("150", "150.5") to minor units; null when it isn't a valid amount for the currency. */
+export const parseMinor = (amount: string, currency: string): bigint | null => {
+  const exponent = exponentOf(currency);
+  const match = /^(\d{1,15})(?:\.(\d+))?$/.exec(amount.trim());
+  if (!match) return null;
+  const fraction = match[2] ?? "";
+  if (fraction.length > exponent) return null;
+  return BigInt(match[1] + fraction.padEnd(exponent, "0"));
+};

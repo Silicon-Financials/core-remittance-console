@@ -55,6 +55,21 @@ export const SAMPLE_OBLIGATIONS: SettlementObligation[] = Array.from({ length: 3
   };
 });
 
+// Three £101 items, the oldest Northbridge owes: £150 clears one, part-pays the next and never reaches the third.
+const STATEMENT_REFERENCES = ["NB7Q2K4MX9RD", "NB3H8T5VW1PC", "NB6F0J2ZE4KA"];
+const NORTHBRIDGE_STATEMENT: SettlementObligation[] = [6, 5, 4].map((daysOverdue, place) => ({
+  id: `obligation-nb-${place + 1}`,
+  connection: NORTHBRIDGE,
+  transfer: { id: `transfer-nb-${place + 1}`, reference: STATEMENT_REFERENCES[place] },
+  side: "RECEIVABLE",
+  currency: "GBP",
+  amountMinor: minor(101),
+  outstandingMinor: minor(101),
+  dueOn: new Date(SAMPLE_SETTLEMENT_NOW - daysOverdue * DAY).toISOString(),
+  createdAt: new Date(SAMPLE_SETTLEMENT_NOW - (daysOverdue + 2) * DAY).toISOString(),
+}));
+SAMPLE_OBLIGATIONS.push(...NORTHBRIDGE_STATEMENT);
+
 export const SAMPLE_PAYMENTS: SettlementPayment[] = [
   { id: "pay-1", connection: NORTHBRIDGE, side: "RECEIVABLE", currency: "GBP", amountMinor: minor(6_240), valueDate: "2026-11-26", reference: "NB-SET-20261126", settledCount: 14, unallocatedMinor: "0" },
   { id: "pay-2", connection: TRUST, side: "PAYABLE", currency: "GMD", amountMinor: minor(742_500), valueDate: "2026-11-26", reference: "TB-OUT-88213", settledCount: 21, unallocatedMinor: "0" },
