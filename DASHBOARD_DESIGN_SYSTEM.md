@@ -67,6 +67,7 @@ Reuse these before making a new one.
 - **Review queues** use a split desk, list beside file, as on KYC Review, instead of a table and dialog.
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
+- **[DatePicker](components/date-picker.tsx)** is shadcn's Popover and Calendar, used for every date field. Never use a native date input.
 - **Money** uses [formatMinor](lib/money.ts) on the API's digit strings. **Dates** use [lib/date.ts](lib/date.ts).
 
 ## Theme and typography
