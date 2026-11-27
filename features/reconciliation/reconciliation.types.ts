@@ -1,0 +1,62 @@
+import type { PartnerRef } from "@/features/settlement/settlement.types";
+
+export type CaseKind = "MISSING_PLATFORM" | "MISSING_PARTNER" | "AMOUNT_VARIANCE" | "STATUS_VARIANCE" | "DUPLICATE";
+export type CaseResolution = "PARTNER_RESULT_APPLIED" | "DISMISSED_FALSE_POSITIVE";
+export type OperationKind = "COLLECTION" | "PAYOUT";
+export type OperationStatus = "CREATED" | "UNKNOWN" | "SUBMITTED" | "SUCCEEDED" | "FAILED";
+export type LineStatus = "SUCCEEDED" | "FAILED" | "PENDING";
+export type CaseAction = "APPLY" | "DISMISS";
+
+/** What each side said, flat, as the API stores it. A side the case has no record of is absent. */
+export interface CaseDetail {
+  reason: string | null;
+  lineKind?: OperationKind;
+  lineRequestKey?: string | null;
+  lineExternalRef?: string | null;
+  lineAmountMinor?: string;
+  lineCurrency?: string;
+  lineStatus?: LineStatus;
+  operationRequestKey?: string;
+  operationExternalRef?: string | null;
+  operationAmountMinor?: string;
+  operationCurrency?: string;
+  operationStatus?: OperationStatus;
+}
+
+export interface ReconciliationCase {
+  id: string;
+  kind: CaseKind;
+  detail: CaseDetail;
+  createdAt: string;
+  statementId: string;
+  connection: PartnerRef;
+  statementLine: { lineNumber: number; status: LineStatus; amountMinor: string; currency: string } | null;
+  operation: { id: string; kind: OperationKind; status: OperationStatus; transfer: { id: string; reference: string } | null } | null;
+  resolution: CaseResolution | null;
+  resolutionReason: string | null;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+}
+
+export interface PartnerStatement {
+  id: string;
+  connection: PartnerRef;
+  periodStart: string;
+  periodEnd: string;
+  checksum: string;
+  importedAt: string;
+  lineCount: number;
+  openCaseCount: number;
+}
+
+export interface StatementLine {
+  lineNumber: number;
+  kind: OperationKind;
+  externalRef: string | null;
+  requestKey: string | null;
+  amountMinor: string;
+  currency: string;
+  status: LineStatus;
+  occurredAt: string;
+  matchedOperationId: string | null;
+}

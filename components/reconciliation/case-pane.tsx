@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+
+import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
+import { FactRow } from "@/components/fact-row";
+import { CreatedIcon, ReferenceIcon } from "@/components/icons/detail-icons";
+import { TransfersIcon } from "@/components/icons/operations-icons";
+import { PartnerConnectionsIcon } from "@/components/icons/settings-icons";
+import { Button } from "@/components/ui/button";
+import { CASE_KIND, RESOLUTION } from "@/features/reconciliation/reconciliation.labels";
+import { applyBlocker, canResolveCase } from "@/features/reconciliation/reconciliation.rules";
+import { SAMPLE_RECON_NOW, SAMPLE_STATEMENTS } from "@/features/reconciliation/reconciliation.sample";
+import type { CaseAction, ReconciliationCase } from "@/features/reconciliation/reconciliation.types";
+import { formatAge, formatDay, formatTime } from "@/lib/date";
+import { CaseCompare } from "./case-compare";
+
+interface CasePaneProps {
+  item: ReconciliationCase;
+  onAction: (action: CaseAction) => void;
+}
+
+export function CasePane({ item, onAction }: CasePaneProps) {
+  const isOpen = item.resolvedAt === null;
+  const canResolve = isOpen && canResolveCase(SAMPLE_SESSION.bureau.role);
+  const blocker = applyBlocker(item);
+  const statement = SAMPLE_STATEMENTS.find((candidate) => candidate.id === item.statementId);
+
+  return (
+    <div className="@container/file flex min-w-0 flex-col">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-lg font-medium"><span className={`size-2 rounded-full ${CASE_KIND[item.kind].dot}`} />{CASE_KIND[item.kind].label}</h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{CASE_KIND[item.kind].meaning}</p>
+        </div>
+        {canResolve && (
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => onAction("DISMISS")}>Dismiss</Button>
+            {blocker === null && <Button onClick={() => onAction("APPLY")}>Apply partner result</Button>}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col gap-5 px-5 py-5">
+        {!isOpen && item.resolution && (
+          <div className="rounded-lg bg-success px-3 py-2.5 text-[13px] text-success-foreground">
+            <p className="font-medium">{RESOLUTION[item.resolution]}</p>
+            <p className="mt-0.5 opacity-90">
+              {item.resolvedBy} · {formatAge(item.resolvedAt ?? item.createdAt, SAMPLE_RECON_NOW)} ago · “{item.resolutionReason}”
+            </p>
+          </div>
+        )}
+        <CaseCompare item={item} />
+        {isOpen && item.kind === "STATUS_VARIANCE" && blocker !== null && (
+          <p className="rounded-lg bg-muted/60 px-3 py-2 text-[13px] text-muted-foreground">Can’t apply the partner’s result: {blocker}</p>
+        )}
+        {isOpen && item.kind !== "STATUS_VARIANCE" && (
+          <p className="rounded-lg bg-muted/60 px-3 py-2 text-[13px] text-muted-foreground">
+            A real difference stays open until it is corrected with the partner. Dismiss only a false alarm.
+          </p>
+        )}
+        {item.detail.reason && item.kind === "MISSING_PLATFORM" && (
+          <p className="text-[13px] text-muted-foreground">Why it didn’t match: {item.detail.reason}.</p>
+        )}
+        <dl className="text-sm">
+          <FactRow icon={PartnerConnectionsIcon} label="Partner">{item.connection.label}</FactRow>
+          {statement && (
+            <FactRow icon={ReferenceIcon} label="Statement">
+              {formatDay(statement.periodStart)}
+              <span className="ms-1.5 text-muted-foreground">· {statement.lineCount} lines</span>
+            </FactRow>
+          )}
+          <FactRow icon={TransfersIcon} label="Transfer">
+            {item.operation?.transfer ? (
+              <Link href="/transfers" className="font-mono text-xs hover:underline">{item.operation.transfer.reference}</Link>
+            ) : (
+              <span className="text-muted-foreground">None matched</span>
+            )}
+          </FactRow>
+          <FactRow icon={CreatedIcon} label="Opened">
+            {formatDay(item.createdAt)} <span className="ms-1.5 text-muted-foreground">{formatTime(item.createdAt)}</span>
+          </FactRow>
+        </dl>
+      </div>
+    </div>
+  );
+}

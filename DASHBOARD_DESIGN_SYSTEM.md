@@ -64,7 +64,7 @@ Reuse these before making a new one.
 - **[Pager](components/pager.tsx)** is the table footer: page of pages, rows per page and result count. **[SearchInput](components/search-input.tsx)** opens the filter row.
 - **[FilterChips](components/filter-chips.tsx)**, and **[FactRow](components/fact-row.tsx)** are the filter row and dialog fact rows.
 - **[StatColumn](components/stat-column.tsx)** is one column of an analytics card (label, figure, chart), from `dcdc387df0270974ed295b4e06fe3f79.webp`. Customers and KYC Review open with one; [Sparkline](components/charts/sparkline.tsx) draws its small charts.
-- **Review queues** use a split desk, list beside file, as on KYC Review, instead of a table and dialog.
+- **Review queues** use a split desk, list beside file, as on KYC Review and Reconciliation, instead of a table and dialog. Where two sides disagree, show them side by side and mark the fields that differ, as in [CaseCompare](components/reconciliation/case-compare.tsx).
 - **[Transfer status](components/transfer/transfer-status.tsx)** is dot and text in tables, and a tinted badge on a single record.
 - **[Icons](components/icons)** are hand-drawn duotone SVGs for navigation, panels and record facts. Draw new ones in the same grid (24px, 1.5 stroke, one soft fill). Lucide is for small utility glyphs only.
 - **[DatePicker](components/date-picker.tsx)** is shadcn's Popover and Calendar, used for every date field. Never use a native date input.
