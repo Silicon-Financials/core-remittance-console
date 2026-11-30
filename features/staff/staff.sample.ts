@@ -1,4 +1,4 @@
-import type { StaffMember } from "./staff.types";
+import type { StaffActivity, StaffMember } from "./staff.types";
 
 // Stand-in until the staff slice is wired; delete with it. Branches match the branches sample.
 const SERREKUNDA = { id: "branch-2", code: "SRK", name: "Serrekunda Market" };
@@ -34,4 +34,17 @@ export const SAMPLE_STAFF: StaffMember[] = [
   member({ id: "m-9", role: "COMPLIANCE", name: "Mariama Sanneh" }),
   member({ id: "m-10", role: "FINANCE", name: "Kebba Faal" }),
   member({ id: "m-11", role: "FINANCE", name: "Haddy Jobe" }),
+];
+
+// Counts follow each role: Operations pay cash, Compliance checks customers, Finance records payments.
+export const SAMPLE_ACTIVITY: StaffActivity[] = [
+  { memberId: "m-5", counts: { CASH_PAID: 96, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-3", counts: { CASH_PAID: 78, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-6", counts: { CASH_PAID: 61, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-9", counts: { CASH_PAID: 0, CUSTOMERS_CHECKED: 54, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-4", counts: { CASH_PAID: 64, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-10", counts: { CASH_PAID: 0, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 31, SETTINGS_CHANGED: 2 } },
+  { memberId: "m-7", counts: { CASH_PAID: 23, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 0, SETTINGS_CHANGED: 0 } },
+  { memberId: "m-1", counts: { CASH_PAID: 0, CUSTOMERS_CHECKED: 6, MONEY_RECORDED: 0, SETTINGS_CHANGED: 14 } },
+  { memberId: "m-11", counts: { CASH_PAID: 0, CUSTOMERS_CHECKED: 0, MONEY_RECORDED: 12, SETTINGS_CHANGED: 0 } },
 ];

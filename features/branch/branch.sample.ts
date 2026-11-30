@@ -5,10 +5,10 @@ type BranchSeed = Pick<Branch, "id" | "code" | "name" | "status" | "staffCount" 
 const toBranch = (seed: BranchSeed): Branch => ({ ...seed, country: "GM", updatedAt: seed.createdAt });
 
 const SEEDS: BranchSeed[] = [
-  { id: "branch-2", code: "SRK", name: "Serrekunda Market", status: "ENABLED", staffCount: 6, pickupsThisWeek: 142, createdAt: "2026-03-10T09:00:00.000Z" },
-  { id: "branch-1", code: "BJL", name: "Banjul", status: "ENABLED", staffCount: 4, pickupsThisWeek: 96, createdAt: "2026-03-02T09:00:00.000Z" },
-  { id: "branch-3", code: "BRK", name: "Brikama", status: "ENABLED", staffCount: 3, pickupsThisWeek: 61, createdAt: "2026-05-18T09:00:00.000Z" },
-  { id: "branch-5", code: "BSE", name: "Basse Santa Su", status: "ENABLED", staffCount: 2, pickupsThisWeek: 23, createdAt: "2026-09-01T09:00:00.000Z" },
+  { id: "branch-2", code: "SRK", name: "Serrekunda Market", status: "ENABLED", staffCount: 2, pickupsThisWeek: 142, createdAt: "2026-03-10T09:00:00.000Z" },
+  { id: "branch-1", code: "BJL", name: "Banjul", status: "ENABLED", staffCount: 1, pickupsThisWeek: 96, createdAt: "2026-03-02T09:00:00.000Z" },
+  { id: "branch-3", code: "BRK", name: "Brikama", status: "ENABLED", staffCount: 1, pickupsThisWeek: 61, createdAt: "2026-05-18T09:00:00.000Z" },
+  { id: "branch-5", code: "BSE", name: "Basse Santa Su", status: "ENABLED", staffCount: 1, pickupsThisWeek: 23, createdAt: "2026-09-01T09:00:00.000Z" },
   { id: "branch-4", code: "FRF", name: "Farafenni", status: "DISABLED", staffCount: 0, pickupsThisWeek: 0, createdAt: "2026-11-24T09:00:00.000Z" },
 ];
 

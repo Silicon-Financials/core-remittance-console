@@ -15,10 +15,12 @@ import { Separator } from "@/components/ui/separator";
 import { SAMPLE_BRANCHES } from "@/features/branch/branch.sample";
 import { CHANGE_ROLE, CHANGE_ROLE_LEAVES_BRANCH, MOVE_BRANCH, REMOVE_MEMBER } from "@/features/staff/staff.actions";
 import { ROLE_FILTER, ROLE_LABEL } from "@/features/staff/staff.labels";
-import { SAMPLE_STAFF } from "@/features/staff/staff.sample";
+import { SAMPLE_ACTIVITY, SAMPLE_STAFF } from "@/features/staff/staff.sample";
 import type { StaffChange } from "@/features/staff/staff.types";
 import { toast } from "@/lib/toast";
+import { BranchCover } from "./branch-cover";
 import { StaffTable } from "./staff-table";
+import { WorkDone } from "./work-done";
 
 export function StaffView() {
   const [search, setSearch] = useState("");
@@ -70,6 +72,10 @@ export function StaffView() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Staff" description="Everyone with access to this bureau, what they do, and where they pay out cash." />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BranchCover branches={SAMPLE_BRANCHES} staff={SAMPLE_STAFF} />
+        <WorkDone activity={SAMPLE_ACTIVITY} staff={SAMPLE_STAFF} />
+      </div>
       <div className="flex flex-col gap-2">
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           <SearchInput label="Name or email" value={search} onChange={changeSearch} />

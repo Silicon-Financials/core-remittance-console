@@ -15,3 +15,11 @@ export type StaffChange =
   | { kind: "ROLE"; member: StaffMember; role: TenantRole }
   | { kind: "BRANCH"; member: StaffMember; branchId: string | null }
   | { kind: "REMOVE"; member: StaffMember };
+
+export type ActivityKind = "CASH_PAID" | "CUSTOMERS_CHECKED" | "MONEY_RECORDED" | "SETTINGS_CHANGED";
+
+/** What one person did this week, counted from the audit log. Not served by the API yet. */
+export interface StaffActivity {
+  memberId: string;
+  counts: Record<ActivityKind, number>;
+}
