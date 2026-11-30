@@ -7,16 +7,9 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { ROLE_LABEL } from "@/features/staff/staff.labels";
 import { SAMPLE_SESSION } from "./sample-session";
-import type { TenantRole } from "./shell.types";
 import { useWorkspace } from "./use-workspace";
-
-const ROLE_LABEL: Record<TenantRole, string> = {
-  ADMIN: "Admin",
-  COMPLIANCE: "Compliance",
-  OPERATIONS: "Operations",
-  FINANCE: "Finance",
-};
 
 export function WorkspaceSwitcher() {
   const workspace = useWorkspace();

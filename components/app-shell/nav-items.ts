@@ -58,7 +58,7 @@ const BUREAU_SECTIONS: NavSection[] = [
       { title: "Currency Limits", icon: CurrencyLimitsIcon, href: "/currency-limits", roles: ["ADMIN", "FINANCE"] },
       { title: "Partners", icon: PartnerConnectionsIcon, href: "/partners", roles: ["ADMIN"] },
       { title: "Branches", icon: BranchesIcon, href: "/branches", roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
-      { title: "Staff", icon: StaffIcon, roles: ["ADMIN"] },
+      { title: "Staff", icon: StaffIcon, href: "/staff", roles: ["ADMIN"] },
       { title: "Invitations", icon: InvitationsIcon, roles: ["ADMIN"] },
       { title: "Business Verification", icon: VerificationIcon, roles: ["ADMIN"] },
       { title: "Audit Log", icon: AuditLogIcon, roles: ["ADMIN", "COMPLIANCE"] },
