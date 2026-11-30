@@ -4,7 +4,7 @@ const ZERO_DECIMAL = new Set([
 ]);
 const THREE_DECIMAL = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
 
-const exponentOf = (currency: string) => {
+export const exponentOf = (currency: string) => {
   if (ZERO_DECIMAL.has(currency)) return 0;
   if (THREE_DECIMAL.has(currency)) return 3;
   return 2;
@@ -27,4 +27,12 @@ export const parseMinor = (amount: string, currency: string): bigint | null => {
   const fraction = match[2] ?? "";
   if (fraction.length > exponent) return null;
   return BigInt(match[1] + fraction.padEnd(exponent, "0"));
+};
+
+/** Minor units back to what a person types, e.g. "250000" GBP to "2500.00"; no grouping. */
+export const minorToInput = (amountMinor: string, currency: string): string => {
+  const exponent = exponentOf(currency);
+  const digits = amountMinor.padStart(exponent + 1, "0");
+  if (exponent === 0) return digits;
+  return `${digits.slice(0, digits.length - exponent)}.${digits.slice(-exponent)}`;
 };
