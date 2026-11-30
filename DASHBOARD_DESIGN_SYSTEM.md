@@ -37,7 +37,7 @@ Group names in bold are labels, not links. Every item beneath one is its own sid
   - Corridors
   - Pricing
   - Currency Limits
-  - Partner Connections
+  - Partners
   - Branches
   - Staff
   - Invitations
