@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { MIN_PASSWORD, passwordProblem } from "@/features/account/account.rules";
-import { FieldRow } from "./field-row";
-import { SettingsSection } from "./settings-section";
+import { FieldRow } from "@/components/field-row";
+import { SettingsSection } from "@/components/settings-section";
 
 const EMPTY = { current: "", next: "", confirm: "" };
 

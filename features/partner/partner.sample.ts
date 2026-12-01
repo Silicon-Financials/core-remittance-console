@@ -1,4 +1,4 @@
-import type { PartnerConnection } from "./partner.types";
+import type { PartnerConnection, PartnerRole } from "./partner.types";
 
 // Stand-in until the partners slice is wired; delete with it. Ids match the corridor routes' partners.
 const base = {
@@ -15,6 +15,15 @@ const base = {
   createdAt: "2026-03-02T10:00:00.000Z",
   updatedAt: "2026-11-20T10:00:00.000Z",
 };
+
+/** Providers the server has an adapter for. Not served by the API yet; see the wiring notes. */
+export const SAMPLE_PROVIDERS: { key: string; name: string; does: string; role: PartnerRole; needsWebhookSecret: boolean }[] = [
+  { key: "modempay", name: "ModemPay", does: "Pays out to mobile wallets", role: "PAYS_OUT", needsWebhookSecret: true },
+  { key: "trustbank", name: "Trust Bank", does: "Pays out to bank accounts", role: "PAYS_OUT", needsWebhookSecret: false },
+  { key: "northbridge", name: "Northbridge Pay", does: "Collects bank transfers in the UK and US", role: "COLLECTS", needsWebhookSecret: true },
+  { key: "eurolink", name: "EuroLink Collect", does: "Collects bank transfers in the EU", role: "COLLECTS", needsWebhookSecret: true },
+  { key: "nordpay", name: "Nordpay", does: "Collects bank transfers in the Nordics", role: "COLLECTS", needsWebhookSecret: true },
+];
 
 export const SAMPLE_PARTNERS: PartnerConnection[] = [
   { ...base, id: "conn-northbridge", providerKey: "northbridge", managedBy: "PLATFORM", label: "Northbridge Pay", accountRef: "NB-118204", settlementCycleDays: 2, roles: ["COLLECTS"], webhookUrl: "https://api.gomindz.com/webhooks/northbridge/conn-northbridge" },

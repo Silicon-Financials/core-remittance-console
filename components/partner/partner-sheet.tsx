@@ -21,9 +21,10 @@ interface PartnerSheetProps {
   onOpenChange: (isOpen: boolean) => void;
   onAction: (partner: PartnerConnection, kind: NextActionKind) => void;
   onPause: (partner: PartnerConnection) => void;
+  onEditKeys: (partner: PartnerConnection) => void;
 }
 
-export function PartnerSheet({ partner, usage, tab, isOpen, onTabChange, onOpenChange, onAction, onPause }: PartnerSheetProps) {
+export function PartnerSheet({ partner, usage, tab, isOpen, onTabChange, onOpenChange, onAction, onPause, onEditKeys }: PartnerSheetProps) {
   const stateKey = partnerState(partner);
   const state = PARTNER_STATE[stateKey];
   const isOurs = partner.managedBy === "TENANT";
@@ -47,7 +48,7 @@ export function PartnerSheet({ partner, usage, tab, isOpen, onTabChange, onOpenC
           </TabsList>
           <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-5">
             <TabsContent value="overview"><PartnerOverview key={partner.id} partner={partner} usage={usage} onAction={onAction} /></TabsContent>
-            <TabsContent value="setup"><PartnerSetup partner={partner} /></TabsContent>
+            <TabsContent value="setup"><PartnerSetup partner={partner} onEditKeys={onEditKeys} /></TabsContent>
           </div>
         </Tabs>
         {isOurs && stateKey !== "SETUP_NEEDED" && (

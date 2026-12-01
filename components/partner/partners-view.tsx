@@ -12,6 +12,7 @@ import { partnerUsage } from "@/features/partner/partner.rules";
 import { SAMPLE_PARTNERS } from "@/features/partner/partner.sample";
 import type { NextActionKind, PartnerConnection, PartnerRole } from "@/features/partner/partner.types";
 import { toast } from "@/lib/toast";
+import { PartnerKeysDialog } from "./partner-keys-dialog";
 import { type PartnerTab, PartnerSheet } from "./partner-sheet";
 import { PartnerTile } from "./partner-tile";
 
@@ -48,6 +49,17 @@ export function PartnersView() {
     setToPause(null);
   };
 
+  const [keysFor, setKeysFor] = useState<PartnerConnection | null>(null);
+  // Same rule as pausing: the sheet closes before the keys dialog opens.
+  const editKeys = (partner: PartnerConnection) => {
+    setSheetOpen(false);
+    setKeysFor(partner);
+  };
+  const saveKeys = () => {
+    toast("Sample data: nothing was sent");
+    setKeysFor(null);
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Partners" description="The companies that move money for you: who collects it from senders, and who pays it out." />
@@ -78,8 +90,10 @@ export function PartnersView() {
           onOpenChange={setSheetOpen}
           onAction={act}
           onPause={askToPause}
+          onEditKeys={editKeys}
         />
       )}
+      {keysFor && <PartnerKeysDialog partner={keysFor} onSave={saveKeys} onClose={() => setKeysFor(null)} />}
       {toPause && (
         <ConfirmDialog {...PAUSE_PARTNER} icon={PartnerConnectionsIcon} summary={toPause.label} onConfirm={pause} onClose={() => setToPause(null)} />
       )}

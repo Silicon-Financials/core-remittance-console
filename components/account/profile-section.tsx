@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { nameProblem } from "@/features/account/account.rules";
 import { initialsOf } from "@/lib/initials";
-import { FieldRow } from "./field-row";
-import { SettingsSection } from "./settings-section";
+import { FieldRow } from "@/components/field-row";
+import { SettingsSection } from "@/components/settings-section";
 
 interface ProfileSectionProps {
   name: string;

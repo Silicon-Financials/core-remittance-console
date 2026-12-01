@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { AccountSession } from "@/features/account/account.types";
 import { formatAge, formatDay } from "@/lib/date";
 import { describeUserAgent } from "@/lib/user-agent";
-import { SettingsSection } from "./settings-section";
+import { SettingsSection } from "@/components/settings-section";
 
 const ACTIVE_NOW_MS = 5 * 60_000;
 

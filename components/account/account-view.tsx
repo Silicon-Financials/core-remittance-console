@@ -5,11 +5,11 @@ import { PageHeader } from "@/components/page-header";
 import { SAMPLE_ACCOUNT_NOW, SAMPLE_ACCOUNT_SESSIONS } from "@/features/account/account.sample";
 import { ROLE_LABEL } from "@/features/staff/staff.labels";
 import { toast } from "@/lib/toast";
-import { FieldRow } from "./field-row";
+import { FieldRow } from "@/components/field-row";
 import { PasswordSection } from "./password-section";
 import { ProfileSection } from "./profile-section";
 import { SessionsSection } from "./sessions-section";
-import { SettingsSection } from "./settings-section";
+import { SettingsSection } from "@/components/settings-section";
 
 // Read-only values look like disabled inputs, so they line up with the editable fields above.
 const READ_ONLY = "flex h-8 items-center truncate rounded-lg border border-border/60 bg-muted/40 px-2.5 text-xs text-foreground/80";

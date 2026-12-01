@@ -23,9 +23,8 @@ function Saved({ isSaved }: { isSaved: boolean }) {
 }
 
 /** The technical side of a connection, for whoever sets it up. Nothing here is needed day to day. */
-export function PartnerSetup({ partner }: { partner: PartnerConnection }) {
+export function PartnerSetup({ partner, onEditKeys }: { partner: PartnerConnection; onEditKeys: (partner: PartnerConnection) => void }) {
   const isOurs = partner.managedBy === "TENANT";
-  const sampleOnly = () => toast("Sample data: nothing was sent");
 
   const copyWebhook = async () => {
     if (!partner.webhookUrl) return;
@@ -44,11 +43,11 @@ export function PartnerSetup({ partner }: { partner: PartnerConnection }) {
         <SetupRow label="Account reference"><span className="truncate font-mono text-xs">{partner.accountRef ?? "—"}</span></SetupRow>
         <SetupRow label="API keys">
           {partner.needsCredentials ? <Saved isSaved={partner.hasCredentials} /> : <span className="text-muted-foreground">Not needed</span>}
-          {isOurs && partner.needsCredentials && <Button variant="ghost" size="sm" onClick={sampleOnly}>{partner.hasCredentials ? "Replace" : "Add"}</Button>}
+          {isOurs && partner.needsCredentials && <Button variant="ghost" size="sm" onClick={() => onEditKeys(partner)}>{partner.hasCredentials ? "Replace" : "Add"}</Button>}
         </SetupRow>
         <SetupRow label="Webhook secret">
           {partner.needsWebhookSecret ? <Saved isSaved={partner.hasWebhookSecret} /> : <span className="text-muted-foreground">This provider sends none</span>}
-          {isOurs && partner.needsWebhookSecret && <Button variant="ghost" size="sm" onClick={sampleOnly}>{partner.hasWebhookSecret ? "Replace" : "Add"}</Button>}
+          {isOurs && partner.needsWebhookSecret && <Button variant="ghost" size="sm" onClick={() => onEditKeys(partner)}>{partner.hasWebhookSecret ? "Replace" : "Add"}</Button>}
         </SetupRow>
         {partner.webhookUrl && (
           <SetupRow label="Webhook URL">
