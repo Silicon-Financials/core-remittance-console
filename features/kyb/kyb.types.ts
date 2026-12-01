@@ -29,6 +29,17 @@ export interface KybFile extends KybDetails {
   documents: KybDocument[];
 }
 
+/** A submitted bureau in the platform review queue, as the API lists it. */
+export interface KybQueueItem {
+  tenantId: string;
+  tenantName: string;
+  legalName: string | null;
+  status: Exclude<KybStatus, "NOT_STARTED">;
+  submittedAt: string;
+}
+
+export type KybDecision = "APPROVED" | "CHANGES_REQUESTED" | "REJECTED";
+
 export interface KybRequirement {
   label: string;
   isMet: boolean;

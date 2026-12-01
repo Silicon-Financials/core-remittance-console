@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
 import { KybMeter } from "./kyb-meter";
 import { navSectionsFor } from "./nav-items";
@@ -8,13 +10,14 @@ import { SAMPLE_SESSION } from "./sample-session";
 import { useWorkspace } from "./use-workspace";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
-export function AppSidebar() {
+// Reads the URL for the workspace, so on a dynamic route it renders at request time.
+function SidebarBody() {
   const workspace = useWorkspace();
   const { bureau } = SAMPLE_SESSION;
   const showKyb = workspace === "bureau" && bureau.role === "ADMIN" && bureau.kybStatus !== "APPROVED";
 
   return (
-    <Sidebar variant="inset" collapsible="icon">
+    <>
       <SidebarHeader className="px-3 pt-3 pb-2 md:px-1 md:pt-1">
         <WorkspaceSwitcher />
       </SidebarHeader>
@@ -28,6 +31,18 @@ export function AppSidebar() {
           <KybMeter completed={bureau.kybCompleted} />
         </SidebarFooter>
       )}
+    </>
+  );
+}
+
+// The frame stays outside Suspense: it swaps to a drawer on phones after mounting, and a late-hydrating
+// boundary would see that swap and no longer match the server's markup.
+export function AppSidebar() {
+  return (
+    <Sidebar variant="inset" collapsible="icon">
+      <Suspense fallback={null}>
+        <SidebarBody />
+      </Suspense>
       <SidebarRail />
     </Sidebar>
   );

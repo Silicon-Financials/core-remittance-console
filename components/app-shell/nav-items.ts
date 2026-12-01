@@ -73,7 +73,7 @@ const PLATFORM_SECTIONS: NavSection[] = [
   {
     items: [
       { title: "Bureaus", icon: BureausIcon, href: "/platform/bureaus" },
-      { title: "KYB Review", icon: VerificationIcon },
+      { title: "KYB Review", icon: VerificationIcon, href: "/platform/kyb-review" },
       { title: "Audit Log", icon: AuditLogIcon },
     ],
   },
