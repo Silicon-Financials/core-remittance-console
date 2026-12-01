@@ -49,7 +49,7 @@ Group names in bold are labels, not links. Every item beneath one is its own sid
 - **KYB Review**
 - **Audit Log**
 
-Keep this order in the desktop sidebar and mobile drawer. Groups collapse, and Settings starts closed. Show entries according to the active workspace and the role gates in [nav-items.ts](components/app-shell/nav-items.ts), which mirror the API routes. Hide empty groups. Backend authorization remains authoritative. Keep beneficiaries in the customer record and routes in the corridor workflow. An entry without an `href` is not built yet: it is muted and does nothing.
+Keep this order in the desktop sidebar and mobile drawer. Groups start open and collapse only when someone closes them. Show entries according to the active workspace and the role gates in [nav-items.ts](components/app-shell/nav-items.ts), which mirror the API routes. Hide empty groups. Backend authorization remains authoritative. Keep beneficiaries in the customer record and routes in the corridor workflow. An entry without an `href` is not built yet: it is muted and does nothing.
 
 ## Building blocks
 

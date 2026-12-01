@@ -21,7 +21,6 @@ export interface NavItem {
 export interface NavSection {
   label?: string;
   items: NavItem[];
-  startsClosed?: boolean;
 }
 
 const BUREAU_SECTIONS: NavSection[] = [
@@ -51,7 +50,6 @@ const BUREAU_SECTIONS: NavSection[] = [
   },
   {
     label: "Settings",
-    startsClosed: true,
     items: [
       { title: "Corridors", icon: CorridorsIcon, href: "/corridors", roles: ["ADMIN", "FINANCE"] },
       { title: "Pricing", icon: PricingIcon, href: "/pricing", roles: ["ADMIN", "FINANCE"] },
@@ -60,7 +58,7 @@ const BUREAU_SECTIONS: NavSection[] = [
       { title: "Branches", icon: BranchesIcon, href: "/branches", roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
       { title: "Staff", icon: StaffIcon, href: "/staff", roles: ["ADMIN"] },
       { title: "Business Verification", icon: VerificationIcon, href: "/verification", roles: ["ADMIN"] },
-      { title: "Audit Log", icon: AuditLogIcon, roles: ["ADMIN", "COMPLIANCE"] },
+      { title: "Audit Log", icon: AuditLogIcon, href: "/audit-log", roles: ["ADMIN", "COMPLIANCE"] },
     ],
   },
 ];

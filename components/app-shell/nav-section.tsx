@@ -46,7 +46,8 @@ function NavRow({ item }: { item: NavItem }) {
 
 export function NavSection({ section }: { section: NavSectionType }) {
   const { state, isMobile } = useSidebar();
-  const [isOpen, setOpen] = useState(!section.startsClosed);
+  // Every group starts open; one stays closed only after someone closes it.
+  const [isOpen, setOpen] = useState(true);
 
   // The icon rail has no labels to reopen a closed group from.
   const isRail = state === "collapsed" && !isMobile;
