@@ -16,10 +16,13 @@ const INK = {
   dark: {
     line: "#6b7bff", warn: "#f5b544", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#34343a", separator: "#242428", label: "#9c9ca1",
     active: "#8e9aff", pill: "#ffffff", pillText: "#0f1112", band: "#2d2d31", surface: "#18181c",
+    series: ["#6b7bff", "#00a888", "#d28e05"],
   },
   light: {
     line: "#5466f6", warn: "#d98e04", inflow: "#31cb7e", outflow: "#ec4f4d", grid: "#dddee1", separator: "#ecedef", label: "#62656a",
     active: "#4354d8", pill: "#0f1112", pillText: "#ffffff", band: "#eef0f4", surface: "#ffffff",
+    // Same order as --series-1..3 in globals.css.
+    series: ["#5466f6", "#00b894", "#f2a600"],
   },
 } as const;
 

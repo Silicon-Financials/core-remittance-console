@@ -1,6 +1,6 @@
 import type { IconComponent } from "@/components/icons/icon";
 import {
-  CashPickupIcon, CustomersIcon, KycReviewIcon, LedgerIcon, LiquidityIcon, OverviewIcon, ReconciliationIcon,
+  AnalyticsIcon, CashPickupIcon, CustomersIcon, KycReviewIcon, LedgerIcon, LiquidityIcon, OverviewIcon, ReconciliationIcon,
   SettlementIcon, TransfersIcon,
 } from "@/components/icons/operations-icons";
 import {
@@ -24,7 +24,13 @@ export interface NavSection {
 }
 
 const BUREAU_SECTIONS: NavSection[] = [
-  { items: [{ title: "Overview", icon: OverviewIcon, href: "/overview" }] },
+  {
+    items: [
+      { title: "Overview", icon: OverviewIcon, href: "/overview" },
+      // Revenue and margins: the people who run the business and keep its books.
+      { title: "Analytics", icon: AnalyticsIcon, href: "/analytics", roles: ["ADMIN", "FINANCE"] },
+    ],
+  },
   {
     label: "Operations",
     items: [

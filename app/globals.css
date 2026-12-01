@@ -18,6 +18,9 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
   --color-inflow: #31cb7e;
   --color-outflow: #ec4f4d;
   --color-ring: var(--ring);
@@ -79,6 +82,10 @@
   --input: oklch(0.922 0 0);
   --ring: #5466f6;
   --chart-1: #5466f6;
+  /* Categorical order for charts, checked with the dataviz validator against each surface. */
+  --series-1: #5466f6;
+  --series-2: #00b894;
+  --series-3: #f2a600;
   --sidebar: #f4f6f8;
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: #5466f6;
@@ -120,6 +127,9 @@
   --input: oklch(1 0 0 / 15%);
   --ring: #8e9aff;
   --chart-1: #6b7bff;
+  --series-1: #6b7bff;
+  --series-2: #00a888;
+  --series-3: #d28e05;
   --sidebar: #060508;
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: #5466f6;

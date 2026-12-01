@@ -10,6 +10,16 @@ export const OverviewIcon = ({ className }: IconProps) => (
   </Icon>
 );
 
+// Rising bars under a trend line: how the business is doing over time.
+export const AnalyticsIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <rect x="4" y="14" width="3.5" height="6.5" rx="1.2" {...TONE} />
+    <rect x="10.25" y="10.5" width="3.5" height="10" rx="1.2" {...TONE} />
+    <rect x="16.5" y="7" width="3.5" height="13.5" rx="1.2" {...TONE} />
+    <path d="M4 9.5 9 5.5l4 2.5 7-4.5" />
+  </Icon>
+);
+
 // A coin leaving one side and arriving at the other.
 export const TransfersIcon = ({ className }: IconProps) => (
   <Icon className={className}>
