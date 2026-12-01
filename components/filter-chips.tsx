@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 interface FilterChipsProps<T extends string> {
   label: string;
   value: T | null;
-  options: Record<T, { label: string; dot: string }>;
+  /** Partial, so a page can offer only the options its data has. */
+  options: Partial<Record<T, { label: string; dot: string }>>;
   onChange: (value: T | null) => void;
 }
 
@@ -18,6 +19,8 @@ export function FilterChips<T extends string>({ label, value, options, onChange 
         All
       </Button>
       {keys.map((key) => {
+        const option = options[key];
+        if (!option) return null;
         const isSelected = value === key;
         return (
           <Button
@@ -28,8 +31,8 @@ export function FilterChips<T extends string>({ label, value, options, onChange 
             className={isSelected ? "" : "text-muted-foreground"}
             onClick={() => onChange(isSelected ? null : key)}
           >
-            <span className={`size-1.5 rounded-full ${options[key].dot}`} />
-            {options[key].label}
+            <span className={`size-1.5 rounded-full ${option.dot}`} />
+            {option.label}
           </Button>
         );
       })}

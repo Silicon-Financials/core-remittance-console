@@ -13,7 +13,7 @@ const USER_AGENTS = [
 ];
 
 type EventSeed = Pick<AuditEvent, "action" | "resourceType" | "actorType" | "actorName"> &
-  Partial<Pick<AuditEvent, "changes" | "reason">> & { minutesAgo: number };
+  Partial<Pick<AuditEvent, "changes" | "reason" | "tenantName">> & { minutesAgo: number };
 
 const toEvent = (seed: EventSeed, sequence: number): AuditEvent => {
   const isRequest = seed.actorType !== "SYSTEM";
@@ -23,6 +23,7 @@ const toEvent = (seed: EventSeed, sequence: number): AuditEvent => {
     actorType: seed.actorType,
     actorUserId: seed.actorName ? `user-${seed.actorName.split(" ")[0].toLowerCase()}` : null,
     actorName: seed.actorName,
+    tenantName: seed.tenantName ?? null,
     action: seed.action,
     resourceType: seed.resourceType,
     resourceId: `${seed.resourceType}-${1000 + sequence}`,
@@ -70,3 +71,18 @@ const SEEDS: EventSeed[] = [
 ];
 
 export const SAMPLE_AUDIT_EVENTS: AuditEvent[] = SEEDS.map((seed, index) => toEvent(seed, index + 1));
+
+// The platform feed: Gomindz actions on any bureau, plus platform-wide records (no bureau).
+const PLATFORM_SEEDS: EventSeed[] = [
+  { minutesAgo: 18, action: "kyb.changes_requested", resourceType: "tenant_kyb", actorType: "PLATFORM_ADMIN", actorName: "Musa Bojang", tenantName: "Westfield Money", reason: "Document unclear" },
+  { minutesAgo: 64, action: "document.viewed", resourceType: "tenant_document", actorType: "PLATFORM_ADMIN", actorName: "Musa Bojang", tenantName: "Banjul Forex" },
+  { minutesAgo: 140, action: "tenant.live_enabled", resourceType: "tenant", actorType: "PLATFORM_ADMIN", actorName: "Ida Sowe", tenantName: "Kairaba Express", reason: "Verification approved", changes: { before: { liveEnabled: false }, after: { liveEnabled: true } } },
+  { minutesAgo: 155, action: "kyb.approved", resourceType: "tenant_kyb", actorType: "PLATFORM_ADMIN", actorName: "Ida Sowe", tenantName: "Kairaba Express", changes: { before: { status: "PENDING_REVIEW" }, after: { status: "APPROVED" } } },
+  { minutesAgo: 400, action: "partner_connection.secrets_set", resourceType: "partner_connection", actorType: "PLATFORM_ADMIN", actorName: "Ida Sowe", tenantName: "Kairaba Express", changes: { before: null, after: { credentialsSet: true, webhookSecretSet: true } } },
+  { minutesAgo: 900, action: "tenant.suspended", resourceType: "tenant", actorType: "PLATFORM_ADMIN", actorName: "Musa Bojang", tenantName: "Gambia Link Remit", reason: "Compliance concern", changes: { before: { status: "ACTIVE" }, after: { status: "SUSPENDED" } } },
+  { minutesAgo: 1300, action: "application.status_changed", resourceType: "tenant_application", actorType: "PLATFORM_ADMIN", actorName: "Ida Sowe", tenantName: "Kairaba Express", reason: "App retired", changes: { before: { status: "ENABLED" }, after: { status: "DISABLED" } } },
+  { minutesAgo: 2000, action: "tenant.created", resourceType: "tenant", actorType: "PLATFORM_ADMIN", actorName: "Ida Sowe", tenantName: "Sample Bureau", changes: { before: null, after: { name: "Sample Bureau", slug: "sample-bureau" } } },
+  { minutesAgo: 4300, action: "platform_admin.revoked", resourceType: "platform_admin", actorType: "CLI", actorName: null, reason: "Left Gomindz" },
+];
+
+export const SAMPLE_PLATFORM_AUDIT_EVENTS: AuditEvent[] = PLATFORM_SEEDS.map((seed, index) => toEvent(seed, 100 + index));

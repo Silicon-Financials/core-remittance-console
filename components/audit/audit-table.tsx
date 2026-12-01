@@ -4,7 +4,7 @@ import { PanelEmpty } from "@/components/panel-empty";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AUDIT_AREA } from "@/features/audit/audit.labels";
-import { actorLabel, describeAction } from "@/features/audit/audit.rules";
+import { actorLabel, describeEvent } from "@/features/audit/audit.rules";
 import type { AuditEvent } from "@/features/audit/audit.types";
 import { formatDay, formatTime } from "@/lib/date";
 import { initialsOf } from "@/lib/initials";
@@ -24,16 +24,20 @@ function ActorMark({ event }: { event: AuditEvent }) {
 
 interface AuditTableProps {
   rows: AuditEvent[];
+  /** Adds a Bureau column; a platform-wide record shows "Platform". */
+  showBureau?: boolean;
   onOpen: (event: AuditEvent) => void;
 }
 
-export function AuditTable({ rows, onOpen }: AuditTableProps) {
+export function AuditTable({ rows, showBureau = false, onOpen }: AuditTableProps) {
+  const columnCount = showBureau ? 5 : 4;
   return (
     <Table className="text-[13px]">
       <TableHeader>
         <TableRow className="bg-muted/30 hover:bg-muted/30">
           <TableHead className={HEAD}>What happened</TableHead>
           <TableHead className={HEAD}>Who</TableHead>
+          {showBureau && <TableHead className={HEAD}>Bureau</TableHead>}
           <TableHead className={HEAD}>Area</TableHead>
           <TableHead className={HEAD}>When</TableHead>
         </TableRow>
@@ -41,13 +45,13 @@ export function AuditTable({ rows, onOpen }: AuditTableProps) {
       <TableBody>
         {rows.length === 0 && (
           <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={4}>
+            <TableCell colSpan={columnCount}>
               <PanelEmpty title="Nothing matches" detail="Try another person or area, or clear the filters." />
             </TableCell>
           </TableRow>
         )}
         {rows.map((event) => {
-          const action = describeAction(event.action);
+          const action = describeEvent(event);
           const area = AUDIT_AREA[action.area];
           return (
             <TableRow key={event.id} className="relative">
@@ -68,6 +72,7 @@ export function AuditTable({ rows, onOpen }: AuditTableProps) {
               <TableCell className="px-4">
                 <span className="flex items-center gap-2"><ActorMark event={event} />{actorLabel(event)}</span>
               </TableCell>
+              {showBureau && <TableCell className="px-4">{event.tenantName ?? <span className="text-muted-foreground">Platform</span>}</TableCell>}
               <TableCell className="px-4">
                 <span className="flex items-center gap-1.5 text-muted-foreground"><span className={`size-1.5 rounded-full ${area.dot}`} />{area.label}</span>
               </TableCell>

@@ -11,6 +11,8 @@ export interface AuditEvent {
   actorUserId: string | null;
   /** Sample-only until the API returns the actor's name; see the wiring notes. */
   actorName: string | null;
+  /** The bureau affected; null for platform-wide records. Sample-only name, the API returns tenantId. */
+  tenantName: string | null;
   action: string;
   resourceType: string;
   resourceId: string;

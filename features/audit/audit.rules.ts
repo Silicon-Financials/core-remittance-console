@@ -9,7 +9,16 @@ export const describeAction = (action: string): { label: string; area: AuditArea
   return { label: spelled.charAt(0).toUpperCase() + spelled.slice(1), area: "SETTINGS", isSensitive: false };
 };
 
-export const actorLabel = (event: AuditEvent) => event.actorName ?? ACTOR_TYPE[event.actorType];
+/** As describeAction, for a whole event: one action name covers customer and bureau documents alike. */
+export const describeEvent = (event: AuditEvent) => {
+  const described = describeAction(event.action);
+  if (event.action === "document.viewed" && event.resourceType === "tenant_document") {
+    return { ...described, label: "Opened a bureau’s document", area: "VERIFICATION" as const };
+  }
+  return described;
+};
+
+export const actorLabel =(event: AuditEvent) => event.actorName ?? ACTOR_TYPE[event.actorType];
 
 export const fieldLabel = (field: string) => {
   const known = FIELD_LABEL[field];

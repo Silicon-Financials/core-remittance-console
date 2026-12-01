@@ -5,7 +5,7 @@ import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import { RecordDialog } from "@/components/record-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AUDIT_AREA } from "@/features/audit/audit.labels";
-import { actorLabel, changedFields, describeAction, fieldLabel, formatValue } from "@/features/audit/audit.rules";
+import { actorLabel, changedFields, describeEvent, fieldLabel, formatValue } from "@/features/audit/audit.rules";
 import type { AuditEvent } from "@/features/audit/audit.types";
 import { formatDay, formatTime } from "@/lib/date";
 import { describeUserAgent } from "@/lib/user-agent";
@@ -18,7 +18,7 @@ interface AuditDialogProps {
 
 /** One event: who did what and when, the reason they gave, what changed, and the request it came from. */
 export function AuditDialog({ event, isOpen, onOpenChange }: AuditDialogProps) {
-  const action = describeAction(event.action);
+  const action = describeEvent(event);
   const fields = changedFields(event);
   const client = event.userAgent ? describeUserAgent(event.userAgent) : null;
   const technical = [
