@@ -14,7 +14,7 @@ interface AuthTicketProps {
 export function AuthTicket({ meta, title, description, children, stub }: AuthTicketProps) {
   return (
     <section>
-      <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{meta}</p>
+      <p className="text-sm font-medium text-primary">{meta}</p>
       <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
       {description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>}
       <div className="mt-8">{children}</div>
