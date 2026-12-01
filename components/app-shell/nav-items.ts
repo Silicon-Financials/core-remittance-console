@@ -4,7 +4,7 @@ import {
   SettlementIcon, TransfersIcon,
 } from "@/components/icons/operations-icons";
 import {
-  AuditLogIcon, BranchesIcon, BureausIcon, CorridorsIcon, CurrencyLimitsIcon, InvitationsIcon, PartnerConnectionsIcon,
+  AuditLogIcon, BranchesIcon, BureausIcon, CorridorsIcon, CurrencyLimitsIcon, PartnerConnectionsIcon,
   PricingIcon, StaffIcon, VerificationIcon,
 } from "@/components/icons/settings-icons";
 import type { TenantRole, Workspace } from "./shell.types";
@@ -59,8 +59,7 @@ const BUREAU_SECTIONS: NavSection[] = [
       { title: "Partners", icon: PartnerConnectionsIcon, href: "/partners", roles: ["ADMIN"] },
       { title: "Branches", icon: BranchesIcon, href: "/branches", roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
       { title: "Staff", icon: StaffIcon, href: "/staff", roles: ["ADMIN"] },
-      { title: "Invitations", icon: InvitationsIcon, roles: ["ADMIN"] },
-      { title: "Business Verification", icon: VerificationIcon, roles: ["ADMIN"] },
+      { title: "Business Verification", icon: VerificationIcon, href: "/verification", roles: ["ADMIN"] },
       { title: "Audit Log", icon: AuditLogIcon, roles: ["ADMIN", "COMPLIANCE"] },
     ],
   },

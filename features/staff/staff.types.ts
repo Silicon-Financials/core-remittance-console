@@ -16,6 +16,23 @@ export type StaffChange =
   | { kind: "BRANCH"; member: StaffMember; branchId: string | null }
   | { kind: "REMOVE"; member: StaffMember };
 
+/** A pending invitation, as the invitations list returns it. */
+export interface StaffInvitation {
+  id: string;
+  email: string;
+  role: TenantRole;
+  status: "PENDING" | "ACCEPTED" | "REVOKED";
+  expiresAt: string;
+  /** When the email provider accepted the message; null if it never went out. */
+  sentAt: string | null;
+  /** Set while the email is being sent; a resend waits until it passes. */
+  deliveryLeaseUntil: string | null;
+  createdAt: string;
+}
+
+/** Derived for display: the API keeps an expired invitation as PENDING. */
+export type InviteState = "WAITING" | "SENDING" | "NOT_SENT" | "EXPIRED";
+
 export type ActivityKind = "CASH_PAID" | "CUSTOMERS_CHECKED" | "MONEY_RECORDED" | "SETTINGS_CHANGED";
 
 /** What one person did this week, counted from the audit log. Not served by the API yet. */

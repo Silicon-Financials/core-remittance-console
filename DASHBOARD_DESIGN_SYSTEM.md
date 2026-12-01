@@ -39,8 +39,7 @@ Group names in bold are labels, not links. Every item beneath one is its own sid
   - Currency Limits
   - Partners
   - Branches
-  - Staff
-  - Invitations
+  - Staff (members and pending invitations)
   - Business Verification (KYB)
   - Audit Log
 

@@ -1,4 +1,16 @@
-import type { StaffActivity, StaffMember } from "./staff.types";
+import type { StaffActivity, StaffInvitation, StaffMember } from "./staff.types";
+
+export const SAMPLE_STAFF_NOW = Date.UTC(2026, 11, 1, 12);
+const DAY = 86_400_000;
+const at = (offsetMs: number) => new Date(SAMPLE_STAFF_NOW + offsetMs).toISOString();
+
+// One of each state: waiting, email failed, expired, and still sending.
+export const SAMPLE_INVITATIONS: StaffInvitation[] = [
+  { id: "inv-1", email: "sainey@example.com", role: "OPERATIONS", status: "PENDING", createdAt: at(-2 * DAY), sentAt: at(-2 * DAY), deliveryLeaseUntil: null, expiresAt: at(5 * DAY) },
+  { id: "inv-2", email: "aji@example.com", role: "COMPLIANCE", status: "PENDING", createdAt: at(-1 * DAY), sentAt: null, deliveryLeaseUntil: null, expiresAt: at(6 * DAY) },
+  { id: "inv-3", email: "omar@example.com", role: "FINANCE", status: "PENDING", createdAt: at(-9 * DAY), sentAt: at(-9 * DAY), deliveryLeaseUntil: null, expiresAt: at(-2 * DAY) },
+  { id: "inv-4", email: "kumba@example.com", role: "OPERATIONS", status: "PENDING", createdAt: at(-60_000), sentAt: null, deliveryLeaseUntil: at(60_000), expiresAt: at(7 * DAY) },
+];
 
 // Stand-in until the staff slice is wired; delete with it. Branches match the branches sample.
 const SERREKUNDA = { id: "branch-2", code: "SRK", name: "Serrekunda Market" };
