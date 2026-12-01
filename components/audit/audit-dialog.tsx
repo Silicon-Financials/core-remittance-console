@@ -5,9 +5,10 @@ import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import { RecordDialog } from "@/components/record-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { AUDIT_AREA } from "@/features/audit/audit.labels";
-import { actorLabel, changedFields, describeAction, describeUserAgent, fieldLabel, formatValue } from "@/features/audit/audit.rules";
+import { actorLabel, changedFields, describeAction, fieldLabel, formatValue } from "@/features/audit/audit.rules";
 import type { AuditEvent } from "@/features/audit/audit.types";
 import { formatDay, formatTime } from "@/lib/date";
+import { describeUserAgent } from "@/lib/user-agent";
 
 interface AuditDialogProps {
   event: AuditEvent;
@@ -79,7 +80,7 @@ export function AuditDialog({ event, isOpen, onOpenChange }: AuditDialogProps) {
         <Collapsible>
           <CollapsibleTrigger className="group flex items-center gap-1.5 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground">
             Technical details
-            <ChevronDownIcon className="size-3.5 transition-transform group-data-[panel-open]:rotate-180" />
+            <ChevronDownIcon className="size-3.5 transition-transform group-data-panel-open:rotate-180" />
           </CollapsibleTrigger>
           <CollapsibleContent>
             <dl className="mt-3 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-xs">

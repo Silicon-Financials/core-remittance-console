@@ -24,6 +24,9 @@ export function Topbar() {
 
   const items = navSectionsFor(workspace, bureau.role).flatMap((section) => section.items);
   const current = items.find((item) => item.href && pathname.startsWith(item.href));
+  // The account page is reached from the identity menu, not the sidebar, so it isn't a nav item.
+  let pageTitle = current?.title;
+  if (pathname.startsWith("/account")) pageTitle = "Account settings";
 
   return (
     <header className="flex h-topbar shrink-0 items-center gap-2 border-b px-4">
@@ -35,7 +38,7 @@ export function Topbar() {
           </BreadcrumbItem>
           <BreadcrumbSeparator className="max-sm:hidden" />
           <BreadcrumbItem>
-            <BreadcrumbPage className="font-medium">{current?.title}</BreadcrumbPage>
+            <BreadcrumbPage className="font-medium">{pageTitle}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>

@@ -1,8 +1,9 @@
-import { LogOutIcon } from "lucide-react";
+import Link from "next/link";
+import { LogOutIcon, UserCogIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SAMPLE_SESSION } from "./sample-session";
 
 export function IdentityMenu() {
@@ -19,7 +20,12 @@ export function IdentityMenu() {
           <span className="truncate text-[11px] leading-tight font-normal text-muted-foreground">{user.email}</span>
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem render={<Link href="/account" />}>
+          <UserCogIcon />
+          Account settings
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {/* Enabled with the auth slice. */}
         <DropdownMenuItem disabled>
           <LogOutIcon />

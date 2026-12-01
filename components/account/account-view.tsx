@@ -1,0 +1,38 @@
+"use client";
+
+import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
+import { PageHeader } from "@/components/page-header";
+import { SAMPLE_ACCOUNT_NOW, SAMPLE_ACCOUNT_SESSIONS } from "@/features/account/account.sample";
+import { ROLE_LABEL } from "@/features/staff/staff.labels";
+import { toast } from "@/lib/toast";
+import { FieldRow } from "./field-row";
+import { PasswordSection } from "./password-section";
+import { ProfileSection } from "./profile-section";
+import { SessionsSection } from "./sessions-section";
+import { SettingsSection } from "./settings-section";
+
+// Read-only values look like disabled inputs, so they line up with the editable fields above.
+const READ_ONLY = "flex h-8 items-center truncate rounded-lg border border-border/60 bg-muted/40 px-2.5 text-xs text-foreground/80";
+
+export function AccountView() {
+  const { user, bureau, branch } = SAMPLE_SESSION;
+  const sampleOnly = () => toast("Sample data: nothing was sent");
+  const branchLabel = bureau.role === "OPERATIONS" ? `${branch.name} (${branch.code})` : "None";
+
+  return (
+    <div className="@container/main flex flex-col gap-5">
+      <PageHeader title="Account settings" description="Your own details and sign-in. Changes here affect only you." />
+      <ProfileSection name={user.name} email={user.email} role={ROLE_LABEL[bureau.role]} onSave={sampleOnly} />
+      <PasswordSection onChange={sampleOnly} onForgot={() => toast(`Sample data: a reset link would go to ${user.email}`)} />
+      <SessionsSection sessions={SAMPLE_ACCOUNT_SESSIONS} now={SAMPLE_ACCOUNT_NOW} onSignOut={sampleOnly} onSignOutOthers={sampleOnly} />
+      <SettingsSection title="Your bureau" description="Set by your bureau’s admins. Ask one of them if something here is wrong.">
+        <div className="grid gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-3">
+          <FieldRow label="Bureau"><span className={READ_ONLY}>{bureau.name}</span></FieldRow>
+          <FieldRow label="Branch" hint={bureau.role === "OPERATIONS" ? undefined : "Only Operations staff pay out cash."}>
+            <span className={READ_ONLY}>{branchLabel}</span>
+          </FieldRow>
+        </div>
+      </SettingsSection>
+    </div>
+  );
+}
