@@ -2,24 +2,50 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { FieldRow } from "@/components/field-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSendVerificationEmail, useSignIn } from "@/features/auth/auth.hooks";
 import { isEmail } from "@/features/auth/auth.rules";
-import { toast } from "@/lib/toast";
 import { AuthTicket } from "./auth-ticket";
 import { PasswordInput } from "./password-input";
 
-export function SignInForm() {
+/** `next` is a same-origin path the page has already checked. */
+export function SignInForm({ next }: { next: string }) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const isReady = isEmail(email) && password !== "";
+  const signIn = useSignIn();
+  const resend = useSendVerificationEmail();
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const isReady = isEmail(email) && password !== "" && !signIn.isPending;
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (isReady) toast("Sample: this would sign you in");
+    if (!isReady) return;
+    const trimmedEmail = email.trim();
+    signIn.mutate({ email: trimmedEmail, password }, {
+      onSuccess: (outcome) => {
+        if (outcome === "unverified") setUnverifiedEmail(trimmedEmail);
+        else router.replace(next);
+      },
+    });
   };
+
+  if (unverifiedEmail) {
+    return (
+      <AuthTicket
+        meta="Staff sign in · Unconfirmed"
+        title="Confirm your email first"
+        description={<>Open the link we sent to <span className="font-medium text-foreground">{unverifiedEmail}</span>, then sign in again.</>}
+        stub={<button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={() => setUnverifiedEmail(null)}>Back to sign in</button>}
+      >
+        <Button variant="outline" className="h-10 w-full" disabled={resend.isPending} onClick={() => resend.mutate({ email: unverifiedEmail, returnPath: "/sign-in" })}>Resend the email</Button>
+      </AuthTicket>
+    );
+  }
 
   const stub = (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -37,7 +63,7 @@ export function SignInForm() {
         <FieldRow label="Password" htmlFor="sign-in-password">
           <PasswordInput id="sign-in-password" autoComplete="current-password" value={password} onChange={setPassword} />
         </FieldRow>
-        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isReady}>Sign in</Button>
+        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isReady}>{signIn.isPending ? "Signing in…" : "Sign in"}</Button>
       </form>
     </AuthTicket>
   );

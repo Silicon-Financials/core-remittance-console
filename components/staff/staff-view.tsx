@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { UserPlusIcon } from "lucide-react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import type { TenantRole } from "@/components/app-shell/shell.types";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FilterChips } from "@/components/filter-chips";
@@ -15,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useSession } from "@/features/auth/auth.hooks";
 import { SAMPLE_BRANCHES } from "@/features/branch/branch.sample";
 import { CANCEL_INVITE, describeChange } from "@/features/staff/staff.actions";
 import { ROLE_FILTER } from "@/features/staff/staff.labels";
@@ -43,6 +43,7 @@ export function StaffView() {
     if (!query) return true;
     return name.toLowerCase().includes(query) || email.toLowerCase().includes(query);
   };
+  const { data: session } = useSession();
   const members = SAMPLE_STAFF.filter((member) => matchesFilters(member.user.email, member.user.name, member.role));
   const invitations = SAMPLE_INVITATIONS.filter((invitation) => matchesFilters(invitation.email, "", invitation.role));
   const rows = members.slice((page - 1) * limit, page * limit);
@@ -94,7 +95,7 @@ export function StaffView() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="members">
-              <StaffTable rows={rows} staff={SAMPLE_STAFF} branches={SAMPLE_BRANCHES} currentEmail={SAMPLE_SESSION.user.email} onChange={setChange} />
+              <StaffTable rows={rows} staff={SAMPLE_STAFF} branches={SAMPLE_BRANCHES} currentEmail={session?.user.email ?? ""} onChange={setChange} />
               <Pager page={page} limit={limit} total={members.length} onPageChange={setPage} onLimitChange={changeLimit} />
             </TabsContent>
             <TabsContent value="invited">

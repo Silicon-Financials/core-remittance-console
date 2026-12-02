@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
+import { useSession } from "@/features/auth/auth.hooks";
 import type { PickupBranch, PickupIdType, PickupLookup, PickupOutcome, PickupRow, PickupStaff, PickupStatus } from "./cash-pickup.types";
 
 // Stand-in until the cash pickup slice is wired; delete with it.
@@ -56,7 +57,9 @@ const paymentOf = (fullName: string, amountMinor: string) => ({
 
 export const useSamplePickups = () => {
   const [rows, setRows] = useState(SAMPLE_PICKUP_ROWS);
-  const { user, bureau } = SAMPLE_SESSION;
+  const { bureau } = SAMPLE_SESSION;
+  const sessionUser = useSession().data?.user;
+  const user = { id: sessionUser?.id ?? "", name: sessionUser?.name ?? "" };
 
   const lookUp = (reference: string): PickupLookup | null => {
     const claimRow = rows.find((row) => row.reference === reference && row.status !== "RELEASED");

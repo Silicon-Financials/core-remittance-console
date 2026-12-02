@@ -6,16 +6,21 @@ import Link from "next/link";
 import { FieldRow } from "@/components/field-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useRequestPasswordReset } from "@/features/auth/auth.hooks";
 import { isEmail } from "@/features/auth/auth.rules";
 import { AuthTicket } from "./auth-ticket";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
+  const requestReset = useRequestPasswordReset();
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const isReady = isEmail(email) && !requestReset.isPending;
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (isEmail(email)) setSentTo(email.trim());
+    if (!isReady) return;
+    const trimmedEmail = email.trim();
+    requestReset.mutate(trimmedEmail, { onSuccess: () => setSentTo(trimmedEmail) });
   };
 
   const stub = <Link href="/sign-in" className="font-medium text-foreground underline-offset-4 hover:underline">Back to sign in</Link>;
@@ -35,7 +40,7 @@ export function ForgotPasswordForm() {
         <FieldRow label="Email" htmlFor="forgot-email">
           <Input id="forgot-email" type="email" autoComplete="email" autoFocus value={email} className="h-10" onChange={(event) => setEmail(event.target.value)} />
         </FieldRow>
-        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isEmail(email)}>Send reset link</Button>
+        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isReady}>{requestReset.isPending ? "Sending…" : "Send reset link"}</Button>
       </form>
     </AuthTicket>
   );

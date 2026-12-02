@@ -3,6 +3,7 @@
 import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { PageHeader } from "@/components/page-header";
 import { SAMPLE_ACCOUNT_NOW, SAMPLE_ACCOUNT_SESSIONS } from "@/features/account/account.sample";
+import { useSession } from "@/features/auth/auth.hooks";
 import { ROLE_LABEL } from "@/features/staff/staff.labels";
 import { toast } from "@/lib/toast";
 import { FieldRow } from "@/components/field-row";
@@ -15,9 +16,14 @@ import { SettingsSection } from "@/components/settings-section";
 const READ_ONLY = "flex h-8 items-center truncate rounded-lg border border-border/60 bg-muted/40 px-2.5 text-xs text-foreground/80";
 
 export function AccountView() {
-  const { user, bureau, branch } = SAMPLE_SESSION;
+  const { bureau, branch } = SAMPLE_SESSION;
+  const { data: session } = useSession();
   const sampleOnly = () => toast("Sample data: nothing was sent");
   const branchLabel = bureau.role === "OPERATIONS" ? `${branch.name} (${branch.code})` : "None";
+
+  // ProfileSection seeds its inputs from these once, so it waits for the real values.
+  if (!session) return null;
+  const { user } = session;
 
   return (
     <div className="@container/main flex flex-col gap-5">
