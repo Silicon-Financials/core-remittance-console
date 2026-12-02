@@ -87,9 +87,14 @@ export const useInvitationPreview = (token: string) => {
   });
 };
 
+/** Registering verifies the email and accepts the invite server-side; signing in here gives the session. */
 export const useRegisterFromInvitation = () => {
   return useMutation({
-    mutationFn: (input: RegisterFromInvitationInput) => axiosInstance.post("/invitations/register", input),
+    mutationFn: async ({ email, ...input }: RegisterFromInvitationInput & { email: string }) => {
+      await axiosInstance.post<{ data: AcceptedInvitation }>("/invitations/register", input);
+      const { error } = await authClient.signIn.email({ email, password: input.password });
+      throwIfFailed(error);
+    },
   });
 };
 

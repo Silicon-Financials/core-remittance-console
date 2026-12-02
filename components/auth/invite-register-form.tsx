@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type ReactNode, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 
 import { FieldRow } from "@/components/field-row";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useRegisterFromInvitation, useSendVerificationEmail } from "@/features/auth/auth.hooks";
+import { useRegisterFromInvitation } from "@/features/auth/auth.hooks";
 import { newPasswordProblem } from "@/features/auth/auth.rules";
 import type { InvitationPreview } from "@/features/auth/auth.types";
 import { AuthTicket } from "./auth-ticket";
@@ -21,8 +22,8 @@ interface InviteRegisterFormProps {
 }
 
 export function InviteRegisterForm({ token, preview, meta, summary, backToSignIn }: InviteRegisterFormProps) {
+  const router = useRouter();
   const register = useRegisterFromInvitation();
-  const resend = useSendVerificationEmail();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -31,16 +32,9 @@ export function InviteRegisterForm({ token, preview, meta, summary, backToSignIn
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
-    if (isReady) register.mutate({ token, name: name.trim(), password });
+    if (!isReady) return;
+    register.mutate({ token, email: preview.email, name: name.trim(), password }, { onSuccess: () => router.replace("/overview") });
   };
-
-  if (register.isSuccess) {
-    return (
-      <AuthTicket meta={meta} title="Confirm your email" description={<>We sent a link to <span className="font-medium text-foreground">{preview.email}</span>. Open it, then sign in to finish joining.</>} stub={backToSignIn}>
-        <Button variant="outline" className="h-10 w-full" disabled={resend.isPending} onClick={() => resend.mutate({ email: preview.email, returnPath: "/invite/" + token })}>Resend the email</Button>
-      </AuthTicket>
-    );
-  }
 
   return (
     <AuthTicket meta={meta} title="You’re invited" description="Create your account to join." stub={<span>Already have an account? {backToSignIn}</span>}>
@@ -55,7 +49,7 @@ export function InviteRegisterForm({ token, preview, meta, summary, backToSignIn
         <FieldRow label="Type it again" htmlFor="invite-confirm" error={password !== "" && confirm !== "" ? passwordIssue : null}>
           <PasswordInput id="invite-confirm" autoComplete="new-password" value={confirm} onChange={setConfirm} />
         </FieldRow>
-        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isReady}>{register.isPending ? "Creating account…" : "Create account"}</Button>
+        <Button type="submit" size="lg" className="mt-2 h-10 w-full" disabled={!isReady}>{register.isPending ? "Joining…" : "Create account and join"}</Button>
       </form>
     </AuthTicket>
   );
