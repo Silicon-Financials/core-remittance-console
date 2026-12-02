@@ -29,6 +29,9 @@ export const useSignIn = () => {
       throwIfFailed(error);
       return "signed-in" as const;
     },
+    onSuccess: (outcome) => {
+      if (outcome === "signed-in") toast.success("Signed in");
+    },
   });
 };
 
@@ -39,8 +42,11 @@ export const useSignOut = () => {
       const { error } = await authClient.signOut();
       throwIfFailed(error);
     },
-    // The next person on this browser must not see this user's cached bureau data.
-    onSuccess: () => queryClient.clear(),
+    onSuccess: () => {
+      // The next person on this browser must not see this user's cached bureau data.
+      queryClient.clear();
+      toast.success("Signed out");
+    },
   });
 };
 
@@ -62,6 +68,7 @@ export const useRequestPasswordReset = () => {
       const { error } = await authClient.requestPasswordReset({ email, redirectTo: consoleUrl("/reset-password") });
       throwIfFailed(error);
     },
+    onSuccess: () => toast.success("Reset link sent"),
   });
 };
 
@@ -73,6 +80,9 @@ export const useResetPassword = () => {
       if (error?.status === 400) return "invalid-token" as const;
       throwIfFailed(error);
       return "changed" as const;
+    },
+    onSuccess: (outcome) => {
+      if (outcome === "changed") toast.success("Password changed");
     },
   });
 };
@@ -95,6 +105,7 @@ export const useRegisterFromInvitation = () => {
       const { error } = await authClient.signIn.email({ email, password: input.password });
       throwIfFailed(error);
     },
+    onSuccess: () => toast.success("Account created. Welcome aboard"),
   });
 };
 
@@ -102,5 +113,6 @@ export const useAcceptInvitation = () => {
   return useMutation({
     mutationFn: (token: string) =>
       axiosInstance.post<{ data: AcceptedInvitation }>("/invitations/accept", { token }).then((r) => r.data.data),
+    onSuccess: () => toast.success("Invitation accepted"),
   });
 };
