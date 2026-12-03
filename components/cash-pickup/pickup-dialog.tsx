@@ -1,6 +1,5 @@
 "use client";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon, ReferenceIcon, StatusIcon } from "@/components/icons/detail-icons";
 import { CashPickupIcon, KycReviewIcon } from "@/components/icons/operations-icons";
@@ -12,6 +11,7 @@ import { ID_TYPE, PICKUP_STATUS } from "@/features/cash-pickup/cash-pickup.label
 import { canConfirmPickup, canResolvePickup } from "@/features/cash-pickup/cash-pickup.rules";
 import type { PickupAction } from "@/features/cash-pickup/cash-pickup.actions";
 import type { PickupRow } from "@/features/cash-pickup/cash-pickup.types";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { formatDay, formatTime } from "@/lib/date";
 import { formatMinor } from "@/lib/money";
 
@@ -23,14 +23,14 @@ interface PickupDialogProps {
 }
 
 export function PickupDialog({ row, isOpen, onOpenChange, onAction }: PickupDialogProps) {
-  const { bureau } = SAMPLE_SESSION;
+  const bureau = useBureau();
   // Empty until the session loads, which matches no claim, so no action shows early.
   const userId = useSession().data?.user.id ?? "";
   const amount = `${formatMinor(row.amountMinor, row.currency)} ${row.currency}`;
   const { label, badge } = PICKUP_STATUS[row.status];
 
   let footer = null;
-  if (canConfirmPickup(row, bureau.role, userId)) {
+  if (canConfirmPickup(row, bureau, userId)) {
     footer = <Button onClick={() => onAction("confirm")}>Confirm cash handed over</Button>;
   }
   if (canResolvePickup(row, bureau.role, userId)) {

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { PageHeader } from "@/components/page-header";
 import { PanelEmpty } from "@/components/panel-empty";
 import { Card } from "@/components/ui/card";
@@ -11,12 +10,14 @@ import { canEditLimits, capsByCurrency } from "@/features/currency-limit/currenc
 import { SAMPLE_LIMITS } from "@/features/currency-limit/currency-limit.sample";
 import type { CurrencyCap } from "@/features/currency-limit/currency-limit.types";
 import { toast } from "@/lib/toast";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { LimitDialog } from "./limit-dialog";
 import { LimitRow } from "./limit-row";
 
 export function CurrencyLimitsView() {
   const [editing, setEditing] = useState<CurrencyCap | null>(null);
-  const canEdit = canEditLimits(SAMPLE_SESSION.bureau.role);
+  const { role } = useBureau();
+  const canEdit = canEditLimits(role);
   const caps = capsByCurrency(SAMPLE_CORRIDORS, SAMPLE_LIMITS);
 
   const save = () => {

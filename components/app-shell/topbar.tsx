@@ -10,19 +10,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useConsoleWorkspace } from "@/features/workspace/workspace.hooks";
 import { IdentityMenu } from "./identity-menu";
 import { navSectionsFor } from "./nav-items";
-import { SAMPLE_SESSION } from "./sample-session";
 import { useShellStore } from "./shell.store";
-import { useWorkspace } from "./use-workspace";
 
 export function Topbar() {
   const pathname = usePathname();
-  const workspace = useWorkspace();
+  const { workspace, bureau } = useConsoleWorkspace();
   const setSearchOpen = useShellStore((state) => state.setSearchOpen);
-  const { bureau } = SAMPLE_SESSION;
 
-  const items = navSectionsFor(workspace, bureau.role).flatMap((section) => section.items);
+  const items = navSectionsFor(workspace, bureau?.role ?? null).flatMap((section) => section.items);
   const current = items.find((item) => item.href && pathname.startsWith(item.href));
   // The account page is reached from the identity menu, not the sidebar, so it isn't a nav item.
   let pageTitle = current?.title;
@@ -34,7 +32,7 @@ export function Topbar() {
       <Breadcrumb className="min-w-0">
         <BreadcrumbList className="flex-nowrap text-[13px] sm:gap-1.5">
           <BreadcrumbItem className="max-sm:hidden">
-            {workspace === "platform" ? "Platform" : bureau.name}
+            {workspace === "platform" ? "Platform" : bureau?.tenantName}
           </BreadcrumbItem>
           <BreadcrumbSeparator className="max-sm:hidden" />
           <BreadcrumbItem>

@@ -1,6 +1,5 @@
 "use client";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { RecordDialog } from "@/components/record-dialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,6 +7,7 @@ import { canCancelTransfer, canRetryPayout } from "@/features/transfer/transfer.
 import { sampleTransferDetail } from "@/features/transfer/transfer.sample";
 import type { TransferAction } from "@/features/transfer/transfer.actions";
 import type { TransferRow } from "@/features/transfer/transfer.types";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { TransferFacts } from "./transfer-facts";
 import { TransferOperations } from "./transfer-operations";
 import { TransferTimeline } from "./transfer-timeline";
@@ -22,7 +22,7 @@ interface TransferDialogProps {
 export function TransferDialog({ row, isOpen, onOpenChange, onAction }: TransferDialogProps) {
   const transfer = sampleTransferDetail(row);
   const { beneficiary, customer } = transfer;
-  const { role } = SAMPLE_SESSION.bureau;
+  const { role } = useBureau();
   const canCancel = canCancelTransfer(transfer, role);
   const canRetry = canRetryPayout(transfer, role);
 

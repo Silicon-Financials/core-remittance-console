@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { useSession } from "@/features/auth/auth.hooks";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import type { PickupBranch, PickupIdType, PickupLookup, PickupOutcome, PickupRow, PickupStaff, PickupStatus } from "./cash-pickup.types";
 
 // Stand-in until the cash pickup slice is wired; delete with it.
@@ -14,7 +14,7 @@ const ID_TYPES: PickupIdType[] = ["NATIONAL_ID", "PASSPORT", "DRIVING_LICENCE"];
 const BENEFICIARIES = ["Modou Jallow", "Awa Touray", "Kaddy Sowe", "Pa Camara", "Haddy Bah", "Alieu Njie", "Musa Darboe"];
 
 export const SAMPLE_BRANCHES: PickupBranch[] = [
-  SAMPLE_SESSION.branch,
+  { id: "branch-1", code: "BJL", name: "Banjul" },
   { id: "branch-2", code: "SRK", name: "Serekunda" },
   { id: "branch-3", code: "BRK", name: "Brikama" },
 ];
@@ -57,7 +57,7 @@ const paymentOf = (fullName: string, amountMinor: string) => ({
 
 export const useSamplePickups = () => {
   const [rows, setRows] = useState(SAMPLE_PICKUP_ROWS);
-  const { bureau } = SAMPLE_SESSION;
+  const { role, branch } = useBureau();
   const sessionUser = useSession().data?.user;
   const user = { id: sessionUser?.id ?? "", name: sessionUser?.name ?? "" };
 
@@ -68,7 +68,7 @@ export const useSamplePickups = () => {
     if (claimRow) {
       const isOpen = claimRow.status === "CLAIMED";
       const claimedByCaller = isOpen && claimRow.claimedBy.id === user.id;
-      const maySeePayment = claimedByCaller || bureau.role === "ADMIN";
+      const maySeePayment = claimedByCaller || role === "ADMIN";
       return {
         transferId: claimRow.transferId,
         reference,
@@ -79,7 +79,7 @@ export const useSamplePickups = () => {
     }
 
     if (!transfer) return null;
-    const maySeePayment = transfer.isReady || bureau.role === "ADMIN";
+    const maySeePayment = transfer.isReady || role === "ADMIN";
     return {
       transferId: transfer.transferId,
       reference,
@@ -91,7 +91,8 @@ export const useSamplePickups = () => {
 
   const claim = (transferId: string, idType: PickupIdType) => {
     const transfer = FUNDED_TRANSFERS.find((candidate) => candidate.transferId === transferId);
-    if (!transfer) return;
+    // Mirrors the API, which refuses a claim from a member with no branch.
+    if (!transfer || !branch) return;
 
     const row: PickupRow = {
       id: `claim-${transferId}-${rows.length}`,
@@ -103,7 +104,7 @@ export const useSamplePickups = () => {
       resolvedBy: null,
       resolvedAt: null,
       resolutionReason: null,
-      branch: SAMPLE_SESSION.branch,
+      branch,
       reference: transfer.reference,
       beneficiaryName: transfer.beneficiaryName,
       amountMinor: transfer.amountMinor,

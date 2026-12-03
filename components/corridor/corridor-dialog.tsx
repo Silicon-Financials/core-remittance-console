@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { ArrowRightIcon } from "lucide-react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { RecordDialog } from "@/components/record-dialog";
 import { Button } from "@/components/ui/button";
 import { COUNTRY_NAME } from "@/features/customer/customer.labels";
@@ -11,6 +10,7 @@ import { canEditCorridors } from "@/features/corridor/corridor.rules";
 import type { Corridor, CorridorRoute } from "@/features/corridor/corridor.types";
 import { minorToInput, parseMinor } from "@/lib/money";
 import { toast } from "@/lib/toast";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { CorridorSettings, type CorridorDraft } from "./corridor-settings";
 import { CountryFlag } from "./country-flag";
 import { RouteList } from "./route-list";
@@ -24,7 +24,8 @@ interface CorridorDialogProps {
 }
 
 export function CorridorDialog({ corridor, routes, isOpen, onOpenChange, onDisableRoute }: CorridorDialogProps) {
-  const canEdit = canEditCorridors(SAMPLE_SESSION.bureau.role);
+  const { role } = useBureau();
+  const canEdit = canEditCorridors(role);
   const saved: CorridorDraft = {
     min: minorToInput(corridor.minSendMinor, corridor.sendCurrency),
     max: minorToInput(corridor.maxSendMinor, corridor.sendCurrency),

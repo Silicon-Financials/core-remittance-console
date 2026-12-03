@@ -1,6 +1,5 @@
 "use client";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon, StatusIcon } from "@/components/icons/detail-icons";
 import { CustomersIcon, KycReviewIcon } from "@/components/icons/operations-icons";
@@ -13,6 +12,7 @@ import { canChangeCustomerStatus } from "@/features/customer/customer.rules";
 import { sampleCustomerBeneficiaries, sampleCustomerTransfers } from "@/features/customer/customer.sample";
 import type { CustomerRow } from "@/features/customer/customer.types";
 import { formatDay } from "@/lib/date";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { CustomerBeneficiaries, CustomerTransfers } from "./customer-activity";
 
 interface CustomerDialogProps {
@@ -23,11 +23,12 @@ interface CustomerDialogProps {
 }
 
 export function CustomerDialog({ row, isOpen, onOpenChange, onChangeStatus }: CustomerDialogProps) {
+  const { role } = useBureau();
   const status = CUSTOMER_STATUS[row.status];
   const kyc = KYC_STATUS[row.kycStatus];
 
   let footer = null;
-  if (canChangeCustomerStatus(SAMPLE_SESSION.bureau.role)) {
+  if (canChangeCustomerStatus(role)) {
     const isActive = row.status === "ACTIVE";
     footer = (
       <Button variant={isActive ? "destructive" : "default"} onClick={onChangeStatus}>

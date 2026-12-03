@@ -2,19 +2,15 @@
 
 import { Suspense } from "react";
 
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
-import { KybMeter } from "./kyb-meter";
+import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
+import { useConsoleWorkspace } from "@/features/workspace/workspace.hooks";
 import { navSectionsFor } from "./nav-items";
 import { NavSection } from "./nav-section";
-import { SAMPLE_SESSION } from "./sample-session";
-import { useWorkspace } from "./use-workspace";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 
 // Reads the URL for the workspace, so on a dynamic route it renders at request time.
 function SidebarBody() {
-  const workspace = useWorkspace();
-  const { bureau } = SAMPLE_SESSION;
-  const showKyb = workspace === "bureau" && bureau.role === "ADMIN" && bureau.kybStatus !== "APPROVED";
+  const { workspace, bureau } = useConsoleWorkspace();
 
   return (
     <>
@@ -22,15 +18,10 @@ function SidebarBody() {
         <WorkspaceSwitcher />
       </SidebarHeader>
       <SidebarContent className="px-3 pb-3 md:px-1">
-        {navSectionsFor(workspace, bureau.role).map((section) => (
+        {navSectionsFor(workspace, bureau?.role ?? null).map((section) => (
           <NavSection key={`${workspace}-${section.label ?? "top"}`} section={section} />
         ))}
       </SidebarContent>
-      {showKyb && (
-        <SidebarFooter className="px-3 pt-2 pb-3 md:px-1 md:pb-1">
-          <KybMeter completed={bureau.kybCompleted} />
-        </SidebarFooter>
-      )}
     </>
   );
 }

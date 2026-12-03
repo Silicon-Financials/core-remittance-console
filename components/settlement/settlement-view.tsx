@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FilterChips } from "@/components/filter-chips";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { canRecordPayment } from "@/features/settlement/settlement.rules";
 import { SAMPLE_DUE_DAYS, SAMPLE_OBLIGATIONS, SAMPLE_PAYMENTS, SAMPLE_POSITIONS, SAMPLE_SETTLEMENT_NOW, SAMPLE_SKIPPED } from "@/features/settlement/settlement.sample";
 import { toast } from "@/lib/toast";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { DueCalendar } from "./due-calendar";
 import { ObligationTable } from "./obligation-table";
 import { PaymentTable } from "./payment-table";
@@ -26,6 +26,7 @@ const OBLIGATION_FILTERS: Record<ObligationFilter, { label: string; dot: string 
 };
 
 export function SettlementView() {
+  const { role } = useBureau();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<ObligationFilter | null>("OPEN");
   const [isRecording, setRecording] = useState(false);
@@ -52,7 +53,7 @@ export function SettlementView() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader title="Settlement" description="What partners owe you and what you owe them, until the money moves." />
-        {canRecordPayment(SAMPLE_SESSION.bureau.role) && <Button onClick={() => setRecording(true)}><PlusIcon />Record settlement</Button>}
+        {canRecordPayment(role) && <Button onClick={() => setRecording(true)}><PlusIcon />Record settlement</Button>}
       </div>
       <PositionCards positions={SAMPLE_POSITIONS} selectedKey={selectedKey} onSelect={setSelectedKey} />
       <DueCalendar days={SAMPLE_DUE_DAYS} overdueCount={overdueCount} />

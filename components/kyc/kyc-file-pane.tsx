@@ -1,6 +1,5 @@
 "use client";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon } from "@/components/icons/detail-icons";
 import { CustomersIcon } from "@/components/icons/operations-icons";
@@ -12,6 +11,7 @@ import { canDecideKyc } from "@/features/kyc/kyc.rules";
 import { SAMPLE_KYC_NOW } from "@/features/kyc/kyc.sample";
 import type { KycDecision, KycFile } from "@/features/kyc/kyc.types";
 import { formatAge, formatDay, formatTime } from "@/lib/date";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { KycChecklist } from "./kyc-checklist";
 import { KycDocuments } from "./kyc-documents";
 
@@ -21,7 +21,8 @@ interface KycFilePaneProps {
 }
 
 export function KycFilePane({ file, onDecide }: KycFilePaneProps) {
-  const canDecide = canDecideKyc(file, SAMPLE_SESSION.bureau.role);
+  const { role } = useBureau();
+  const canDecide = canDecideKyc(file, role);
 
   return (
     <div className="@container/file flex min-w-0 flex-col">

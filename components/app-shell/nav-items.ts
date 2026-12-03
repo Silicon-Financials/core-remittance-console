@@ -14,7 +14,7 @@ export interface NavItem {
   icon: IconComponent;
   /** Absent until the screen is built. */
   href?: string;
-  /** Mirrors the route's requireTenantMember gate; absent means every role. */
+  /** Who sees and may open the page; absent means every role. Never wider than the route's requireTenantMember gate. */
   roles?: TenantRole[];
 }
 
@@ -49,8 +49,8 @@ const BUREAU_SECTIONS: NavSection[] = [
     label: "Finance",
     items: [
       { title: "Ledger", icon: LedgerIcon, href: "/ledger", roles: ["ADMIN", "FINANCE"] },
-      { title: "Liquidity", icon: LiquidityIcon, href: "/liquidity", roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
-      { title: "Settlement", icon: SettlementIcon, href: "/settlement", roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
+      { title: "Liquidity", icon: LiquidityIcon, href: "/liquidity", roles: ["ADMIN", "FINANCE"] },
+      { title: "Settlement", icon: SettlementIcon, href: "/settlement", roles: ["ADMIN", "FINANCE"] },
       { title: "Reconciliation", icon: ReconciliationIcon, href: "/reconciliation", roles: ["ADMIN", "FINANCE", "OPERATIONS"] },
     ],
   },
@@ -61,7 +61,7 @@ const BUREAU_SECTIONS: NavSection[] = [
       { title: "Pricing", icon: PricingIcon, href: "/pricing", roles: ["ADMIN", "FINANCE"] },
       { title: "Currency Limits", icon: CurrencyLimitsIcon, href: "/currency-limits", roles: ["ADMIN", "FINANCE"] },
       { title: "Partners", icon: PartnerConnectionsIcon, href: "/partners", roles: ["ADMIN"] },
-      { title: "Branches", icon: BranchesIcon, href: "/branches", roles: ["ADMIN", "OPERATIONS", "FINANCE"] },
+      { title: "Branches", icon: BranchesIcon, href: "/branches", roles: ["ADMIN", "FINANCE"] },
       { title: "Staff", icon: StaffIcon, href: "/staff", roles: ["ADMIN"] },
       { title: "Business Verification", icon: VerificationIcon, href: "/verification", roles: ["ADMIN"] },
       { title: "Audit Log", icon: AuditLogIcon, href: "/audit-log", roles: ["ADMIN", "COMPLIANCE"] },
@@ -79,11 +79,49 @@ const PLATFORM_SECTIONS: NavSection[] = [
   },
 ];
 
-export const navSectionsFor = (workspace: Workspace, role: TenantRole): NavSection[] => {
+// A null role is someone with no bureau; they have no bureau pages.
+export const navSectionsFor = (workspace: Workspace, role: TenantRole | null): NavSection[] => {
   if (workspace === "platform") return PLATFORM_SECTIONS;
+  if (role === null) return [];
 
   return BUREAU_SECTIONS.map((section) => ({
     ...section,
     items: section.items.filter((item) => !item.roles || item.roles.includes(role)),
   })).filter((section) => section.items.length > 0);
+};
+
+const BUREAU_HOME = "/overview";
+const PLATFORM_HOME = "/platform/bureaus";
+// Reached from the identity menu, not the nav; open to anyone with console access.
+const SHARED_PATHS = ["/account"];
+
+interface ConsoleAccess {
+  isPlatformAdmin: boolean;
+  /** Role in the active bureau; null when the user belongs to none. */
+  role: TenantRole | null;
+}
+
+/** Where to send someone who may not open `pathname`; null when they may. Expects some console access. */
+export const redirectFor = (pathname: string, { isPlatformAdmin, role }: ConsoleAccess): string | null => {
+  // A record's own page (/platform/bureaus/:id) is covered by its list's nav item.
+  const isWithin = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  if (SHARED_PATHS.some(isWithin)) return null;
+
+  let home = BUREAU_HOME;
+  if (role === null) home = PLATFORM_HOME;
+
+  let workspace: Workspace = "bureau";
+  if (isWithin("/platform")) workspace = "platform";
+
+  // Platform access and bureau roles never stand in for each other.
+  if (workspace === "platform" && !isPlatformAdmin) return home;
+  if (workspace === "bureau" && role === null) return home;
+
+  const items = navSectionsFor(workspace, role).flatMap((section) => section.items);
+  const isAllowed = items.some((item) => item.href !== undefined && isWithin(item.href));
+  if (isAllowed) return null;
+
+  if (workspace === "platform") return PLATFORM_HOME;
+  return BUREAU_HOME;
 };

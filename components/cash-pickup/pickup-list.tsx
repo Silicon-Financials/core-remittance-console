@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import { FilterChips } from "@/components/filter-chips";
 import { BranchesIcon } from "@/components/icons/settings-icons";
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { CashPickupIcon } from "@/components/icons/operations-icons";
 import { Pager } from "@/components/pager";
@@ -16,12 +15,14 @@ import { PICKUP_ACTIONS, type PickupAction } from "@/features/cash-pickup/cash-p
 import { PICKUP_STATUS } from "@/features/cash-pickup/cash-pickup.labels";
 import { SAMPLE_BRANCHES } from "@/features/cash-pickup/cash-pickup.sample";
 import type { PickupOutcome, PickupRow, PickupStatus } from "@/features/cash-pickup/cash-pickup.types";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { matchesSearch } from "@/lib/search";
 import { PickupDialog } from "./pickup-dialog";
 import { PickupSummary } from "./pickup-summary";
 import { PickupTable } from "./pickup-table";
 
 const ANY_BRANCH = "any";
+const NO_BRANCH = "none";
 const BRANCH_ITEMS = [
   { value: ANY_BRANCH, label: "All branches" },
   ...SAMPLE_BRANCHES.map((branch) => ({ value: branch.id, label: branch.name })),
@@ -35,9 +36,12 @@ interface PickupListProps {
 export function PickupList({ rows, onResolve }: PickupListProps) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<PickupStatus | null>(null);
-  // Tellers are held to their own branch; admins and finance choose.
-  const isTeller = SAMPLE_SESSION.bureau.role === "OPERATIONS";
-  const [branchId, setBranchId] = useState(isTeller ? SAMPLE_SESSION.branch.id : ANY_BRANCH);
+  const { role, branch } = useBureau();
+  const isTeller = role === "OPERATIONS";
+  const [chosenBranchId, setBranchId] = useState(ANY_BRANCH);
+  // Tellers are held to their own branch, and see nothing without one; admins and finance choose.
+  let branchId = chosenBranchId;
+  if (isTeller) branchId = branch?.id ?? NO_BRANCH;
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [openedId, setOpenedId] = useState<string | null>(null);

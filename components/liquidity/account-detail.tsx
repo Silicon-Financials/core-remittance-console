@@ -2,13 +2,13 @@
 
 import { PencilIcon } from "lucide-react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { canEditBuffer } from "@/features/liquidity/liquidity.rules";
 import { sampleBalanceHistory, samplePayoutPace } from "@/features/liquidity/liquidity.sample";
 import type { LiquidityAccount } from "@/features/liquidity/liquidity.types";
 import { formatMinor } from "@/lib/money";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { BalanceHistory } from "./balance-history";
 import { UsableGauge } from "./usable-gauge";
 
@@ -36,6 +36,7 @@ function NoBalanceFeed({ account }: { account: LiquidityAccount }) {
 }
 
 export function AccountDetail({ account, onEditBuffer }: AccountDetailProps) {
+  const { role } = useBureau();
   if (!account.latestBalance) return <NoBalanceFeed account={account} />;
 
   const { currency, latestBalance } = account;
@@ -58,7 +59,7 @@ export function AccountDetail({ account, onEditBuffer }: AccountDetailProps) {
             Partner reports {formatMinor(latestBalance?.reportedMinor ?? "0", currency)} {currency}
           </p>
         </div>
-        {canEditBuffer(SAMPLE_SESSION.bureau.role) && (
+        {canEditBuffer(role) && (
           <Button variant="outline" size="sm" onClick={onEditBuffer}><PencilIcon />Buffer</Button>
         )}
       </div>

@@ -4,10 +4,9 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { useConsoleWorkspace } from "@/features/workspace/workspace.hooks";
 import { navSectionsFor } from "./nav-items";
-import { SAMPLE_SESSION } from "./sample-session";
 import { useShellStore } from "./shell.store";
-import { useWorkspace } from "./use-workspace";
 
 const SHORTCUTS = [
   { keys: "↑ ↓", label: "Move" },
@@ -17,7 +16,7 @@ const SHORTCUTS = [
 
 export function SearchDialog() {
   const router = useRouter();
-  const workspace = useWorkspace();
+  const { workspace, bureau } = useConsoleWorkspace();
   const { isSearchOpen, setSearchOpen } = useShellStore();
 
   useEffect(() => {
@@ -36,7 +35,7 @@ export function SearchDialog() {
         <CommandInput placeholder="Go to a page" />
         <CommandList className="max-h-[min(420px,55vh)] px-1 pb-2">
           <CommandEmpty>No pages found.</CommandEmpty>
-          {navSectionsFor(workspace, SAMPLE_SESSION.bureau.role).map((section) => (
+          {navSectionsFor(workspace, bureau?.role ?? null).map((section) => (
             <CommandGroup key={section.label ?? "top"} heading={section.label}>
               {section.items.map(({ title, href, icon: Icon }) => (
                 <CommandItem

@@ -4,21 +4,41 @@ import { useRouter } from "next/navigation";
 import { ChevronsUpDownIcon } from "lucide-react";
 
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { ROLE_LABEL } from "@/features/staff/staff.labels";
-import { SAMPLE_SESSION } from "./sample-session";
-import { useWorkspace } from "./use-workspace";
+import { useConsoleWorkspace } from "@/features/workspace/workspace.hooks";
+
+const PLATFORM_VALUE = "platform";
 
 export function WorkspaceSwitcher() {
-  const workspace = useWorkspace();
   const router = useRouter();
-  const { bureau, isPlatformAdmin } = SAMPLE_SESSION;
+  const {
+    workspace, isPlatformAdmin, memberships, bureau, selectBureau,
+    hasMoreMemberships, isLoadingMoreMemberships, loadMoreMemberships,
+  } = useConsoleWorkspace();
 
   const isPlatform = workspace === "platform";
-  const name = isPlatform ? "Gomindz" : bureau.name;
-  const detail = isPlatform ? "Platform" : ROLE_LABEL[bureau.role];
+  let name = "Gomindz";
+  let detail = "Platform";
+  let value = PLATFORM_VALUE;
+  if (!isPlatform && bureau) {
+    name = bureau.tenantName;
+    detail = ROLE_LABEL[bureau.role];
+    value = bureau.tenantId;
+  }
+
+  const change = (next: string) => {
+    if (next === PLATFORM_VALUE) {
+      router.push("/platform/bureaus");
+      return;
+    }
+    selectBureau(next);
+    // A platform page has no bureau equivalent. On a bureau page WorkspaceGate re-checks the new role.
+    if (isPlatform) router.push("/overview");
+  };
 
   return (
     <DropdownMenu>
@@ -33,13 +53,20 @@ export function WorkspaceSwitcher() {
         <ChevronsUpDownIcon className="size-3.5! text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-52">
-        <DropdownMenuRadioGroup
-          value={workspace}
-          onValueChange={(next) => router.push(next === "platform" ? "/platform/bureaus" : "/overview")}
-        >
-          <DropdownMenuRadioItem value="bureau">{bureau.name}</DropdownMenuRadioItem>
-          {isPlatformAdmin && <DropdownMenuRadioItem value="platform">Gomindz platform</DropdownMenuRadioItem>}
+        <DropdownMenuRadioGroup value={value} onValueChange={change}>
+          {memberships.map((membership) => (
+            <DropdownMenuRadioItem key={membership.tenantId} value={membership.tenantId}>{membership.tenantName}</DropdownMenuRadioItem>
+          ))}
+          {isPlatformAdmin && <DropdownMenuRadioItem value={PLATFORM_VALUE}>Gomindz platform</DropdownMenuRadioItem>}
         </DropdownMenuRadioGroup>
+        {hasMoreMemberships && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem closeOnClick={false} disabled={isLoadingMoreMemberships} onClick={loadMoreMemberships}>
+              {isLoadingMoreMemberships ? "Loading…" : "Load more bureaus"}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

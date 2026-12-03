@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { PlusIcon } from "lucide-react";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { BranchesIcon } from "@/components/icons/settings-icons";
 import { PageHeader } from "@/components/page-header";
@@ -13,6 +12,7 @@ import { canEditBranches } from "@/features/branch/branch.rules";
 import { OPENING_HOURS, SAMPLE_BRANCHES, SAMPLE_PICKUP_HOURS } from "@/features/branch/branch.sample";
 import type { Branch } from "@/features/branch/branch.types";
 import { toast } from "@/lib/toast";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { BranchDialog } from "./branch-dialog";
 import { BranchTable } from "./branch-table";
 import { PickupHeatmap } from "./pickup-heatmap";
@@ -23,7 +23,8 @@ type Editing = { branch: Branch | null } | null;
 export function BranchesView() {
   const [editing, setEditing] = useState<Editing>(null);
   const [toPause, setToPause] = useState<Branch | null>(null);
-  const canEdit = canEditBranches(SAMPLE_SESSION.bureau.role);
+  const { role } = useBureau();
+  const canEdit = canEditBranches(role);
   const activeCount = SAMPLE_BRANCHES.filter((branch) => branch.status === "ENABLED").length;
 
   const sampleOnly = () => {

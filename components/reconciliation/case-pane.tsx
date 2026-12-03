@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { SAMPLE_SESSION } from "@/components/app-shell/sample-session";
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon, ReferenceIcon } from "@/components/icons/detail-icons";
 import { TransfersIcon } from "@/components/icons/operations-icons";
@@ -13,6 +12,7 @@ import { applyBlocker, canResolveCase } from "@/features/reconciliation/reconcil
 import { SAMPLE_RECON_NOW, SAMPLE_STATEMENTS } from "@/features/reconciliation/reconciliation.sample";
 import type { CaseAction, ReconciliationCase } from "@/features/reconciliation/reconciliation.types";
 import { formatAge, formatDay, formatTime } from "@/lib/date";
+import { useBureau } from "@/features/workspace/workspace.hooks";
 import { CaseCompare } from "./case-compare";
 
 interface CasePaneProps {
@@ -21,8 +21,9 @@ interface CasePaneProps {
 }
 
 export function CasePane({ item, onAction }: CasePaneProps) {
+  const { role } = useBureau();
   const isOpen = item.resolvedAt === null;
-  const canResolve = isOpen && canResolveCase(SAMPLE_SESSION.bureau.role);
+  const canResolve = isOpen && canResolveCase(role);
   const blocker = applyBlocker(item);
   const statement = SAMPLE_STATEMENTS.find((candidate) => candidate.id === item.statementId);
 
