@@ -1,12 +1,12 @@
 import { UserRoundIcon } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import type { Branch } from "@/features/branch/branch.types";
+import type { BranchWithPickups } from "@/features/branch/branch.types";
 import { branchCover } from "@/features/staff/staff.rules";
 import type { StaffMember } from "@/features/staff/staff.types";
 
 interface BranchCoverProps {
-  branches: Branch[];
+  branches: BranchWithPickups[];
   staff: StaffMember[];
 }
 

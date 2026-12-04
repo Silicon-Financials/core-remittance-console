@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MoreHorizontalIcon } from "lucide-react";
 
 import { PanelEmpty } from "@/components/panel-empty";
@@ -11,23 +11,25 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BRANCH_STATUS } from "@/features/branch/branch.labels";
-import type { Branch, BranchStatus } from "@/features/branch/branch.types";
+import type { BranchRow, BranchStatus } from "@/features/branch/branch.types";
 import { formatDay } from "@/lib/date";
 
 type StatusTab = "ALL" | BranchStatus;
 
 interface BranchTableProps {
-  branches: Branch[];
+  /** One page of the list; the tabs and search narrow what is on it. */
+  branches: BranchRow[];
   canEdit: boolean;
-  onRename: (branch: Branch) => void;
-  onToggle: (branch: Branch) => void;
+  onRename: (branch: BranchRow) => void;
+  onToggle: (branch: BranchRow) => void;
+  /** The pager, under the rows. */
+  footer: ReactNode;
 }
 
-export function BranchTable({ branches, canEdit, onRename, onToggle }: BranchTableProps) {
+export function BranchTable({ branches, canEdit, onRename, onToggle, footer }: BranchTableProps) {
   const [tab, setTab] = useState<StatusTab>("ALL");
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
-  const countOf = (status: BranchStatus) => branches.filter((branch) => branch.status === status).length;
 
   const shown = branches.filter((branch) => {
     if (tab !== "ALL" && branch.status !== tab) return false;
@@ -40,21 +42,21 @@ export function BranchTable({ branches, canEdit, onRename, onToggle }: BranchTab
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4">
         <Tabs value={tab} onValueChange={(next) => setTab(next as StatusTab)} className="gap-0">
           <TabsList variant="line" className="h-12! justify-start">
-            <TabsTrigger value="ALL" className="flex-none px-2">All <span className="text-muted-foreground tabular-nums">{branches.length}</span></TabsTrigger>
-            <TabsTrigger value="ENABLED" className="flex-none px-2">Active <span className="text-muted-foreground tabular-nums">{countOf("ENABLED")}</span></TabsTrigger>
-            <TabsTrigger value="DISABLED" className="flex-none px-2">Paused <span className="text-muted-foreground tabular-nums">{countOf("DISABLED")}</span></TabsTrigger>
+            <TabsTrigger value="ALL" className="flex-none px-2">All</TabsTrigger>
+            <TabsTrigger value="ENABLED" className="flex-none px-2">Active</TabsTrigger>
+            <TabsTrigger value="DISABLED" className="flex-none px-2">Paused</TabsTrigger>
           </TabsList>
         </Tabs>
         <SearchInput label="Search branches" value={search} onChange={setSearch} className="mb-2 w-full sm:mb-0 sm:w-60" />
       </div>
-      {shown.length === 0 && <PanelEmpty title="No branches match" detail="Try another name or code, or switch the tab." />}
+      {branches.length === 0 && <PanelEmpty title="No branches yet" detail="Add a branch so customers have somewhere to collect cash." />}
+      {branches.length > 0 && shown.length === 0 && <PanelEmpty title="No branches match" detail="Try another name or code, or switch the tab." />}
       {shown.length > 0 && (
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="ps-5">Branch</TableHead>
               <TableHead className="hidden sm:table-cell">Staff</TableHead>
-              <TableHead className="hidden md:table-cell">Pickups this week</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden lg:table-cell">Added</TableHead>
               {canEdit && <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>}
@@ -72,7 +74,6 @@ export function BranchTable({ branches, canEdit, onRename, onToggle }: BranchTab
                     </span>
                   </TableCell>
                   <TableCell className="hidden tabular-nums text-muted-foreground sm:table-cell">{branch.staffCount === 0 ? "No staff yet" : `${branch.staffCount} staff`}</TableCell>
-                  <TableCell className="hidden tabular-nums md:table-cell">{branch.pickupsThisWeek}</TableCell>
                   <TableCell>
                     <span className="flex items-center gap-1.5 text-[13px]"><span className={`size-1.5 rounded-full ${status.dot}`} />{status.label}</span>
                   </TableCell>
@@ -96,6 +97,7 @@ export function BranchTable({ branches, canEdit, onRename, onToggle }: BranchTab
           </TableBody>
         </Table>
       )}
+      {footer}
     </Card>
   );
 }

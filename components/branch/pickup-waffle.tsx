@@ -1,10 +1,10 @@
 import { Card } from "@/components/ui/card";
 import { BRANCH_COLORS } from "@/features/branch/branch.labels";
 import { waffleSquares } from "@/features/branch/branch.rules";
-import type { Branch } from "@/features/branch/branch.types";
+import type { BranchWithPickups } from "@/features/branch/branch.types";
 
 /** A 10×10 grid where each square is one percent of this week's cash pickups, coloured by branch. */
-export function PickupWaffle({ branches }: { branches: Branch[] }) {
+export function PickupWaffle({ branches }: { branches: BranchWithPickups[] }) {
   const busy = branches.filter((branch) => branch.pickupsThisWeek > 0);
   const total = busy.reduce((sum, branch) => sum + branch.pickupsThisWeek, 0);
   const squares = waffleSquares(busy.map((branch) => branch.pickupsThisWeek));

@@ -1,4 +1,4 @@
-import type { Branch } from "@/features/branch/branch.types";
+import type { BranchWithPickups } from "@/features/branch/branch.types";
 import type { InviteState, StaffActivity, StaffInvitation, StaffMember } from "./staff.types";
 
 const DAY_MS = 86_400_000;
@@ -31,7 +31,7 @@ export const isOnlyAdmin = (member: StaffMember, staff: StaffMember[]) =>
 const STRETCHED_FACTOR = 1.3;
 
 /** Cash pickups per Operations person at each open branch; null per person when no one is assigned. */
-export const branchCover = (branches: Branch[], staff: StaffMember[]) => {
+export const branchCover = (branches: BranchWithPickups[], staff: StaffMember[]) => {
   const rows = branches
     .filter((branch) => branch.status === "ENABLED")
     .map((branch) => {

@@ -1,5 +1,6 @@
 export type BranchStatus = "ENABLED" | "DISABLED";
 
+/** A branch as POST and PATCH return it. */
 export interface Branch {
   id: string;
   code: string;
@@ -8,8 +9,37 @@ export interface Branch {
   status: BranchStatus;
   createdAt: string;
   updatedAt: string;
-  // Sample-only until the list serves them; see the wiring notes.
+}
+
+/** A branch in the list, with how many staff pay cash from it. */
+export interface BranchRow extends Branch {
   staffCount: number;
+}
+
+/** GET /ops/tenants/:tenantId/branches */
+export interface BranchesPage {
+  data: BranchRow[];
+  pagination: { page: number; limit: number; total: number; totalPages: number; hasNextPage: boolean };
+}
+
+export interface BranchesParams {
+  page: number;
+  limit: number;
+}
+
+export interface CreateBranchInput {
+  code: string;
+  name: string;
+  country: string;
+}
+
+export interface UpdateBranchInput {
+  name?: string;
+  status?: BranchStatus;
+}
+
+// Not served yet: pickup reporting. Read only by the hidden charts and the Staff page's sample.
+export interface BranchWithPickups extends Branch {
   pickupsThisWeek: number;
 }
 

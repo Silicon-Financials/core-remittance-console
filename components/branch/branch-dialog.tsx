@@ -7,25 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { branchProblem } from "@/features/branch/branch.rules";
+import { BRANCH_COUNTRY, branchProblem } from "@/features/branch/branch.rules";
 import type { Branch } from "@/features/branch/branch.types";
 
 interface BranchDialogProps {
   /** Null adds a new branch; a branch renames it. */
   branch: Branch | null;
-  branches: Branch[];
-  onSave: () => void;
+  isSaving: boolean;
+  onSave: (values: { code: string; name: string }) => void;
   onClose: () => void;
 }
 
-export function BranchDialog({ branch, branches, onSave, onClose }: BranchDialogProps) {
+export function BranchDialog({ branch, isSaving, onSave, onClose }: BranchDialogProps) {
   const [code, setCode] = useState(branch?.code ?? "");
   const [name, setName] = useState(branch?.name ?? "");
   const isNew = branch === null;
 
-  const codeTaken = isNew && branches.some((other) => other.code === code.trim().toUpperCase());
-  let problem = branchProblem(code, name);
-  if (codeTaken) problem = "Another branch already uses this code.";
+  const problem = branchProblem(code, name);
   const isChanged = isNew || name.trim() !== branch.name;
   const hasTyped = code !== "" || name !== "";
 
@@ -52,12 +50,14 @@ export function BranchDialog({ branch, branches, onSave, onClose }: BranchDialog
             <Input id="branch-code" disabled={!isNew} maxLength={20} placeholder="e.g. SRK" value={code} className="h-9 font-mono uppercase" onChange={(event) => setCode(event.target.value)} />
             {isNew && <p className="text-xs text-muted-foreground">Printed on receipts and can’t be changed later.</p>}
           </div>
-          <p className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-[13px]"><CountryFlag country="GM" className="size-4" />In The Gambia</p>
+          <p className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-[13px]"><CountryFlag country={BRANCH_COUNTRY} className="size-4" />In The Gambia</p>
           {problem && hasTyped && <p className="text-xs text-destructive">{problem}</p>}
         </div>
         <div className="flex gap-2 border-t px-5 py-3.5">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button className="flex-1" disabled={problem !== null || !isChanged} onClick={onSave}>{isNew ? "Add branch" : "Save name"}</Button>
+          <Button className="flex-1" disabled={problem !== null || !isChanged || isSaving} onClick={() => onSave({ code: code.trim().toUpperCase(), name: name.trim() })}>
+            {isNew ? "Add branch" : "Save name"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

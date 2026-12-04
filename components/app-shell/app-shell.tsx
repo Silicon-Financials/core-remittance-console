@@ -2,6 +2,7 @@ import { Suspense, type CSSProperties, type ReactNode } from "react";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
+import { BureauScope } from "./bureau-scope";
 import { SearchDialog } from "./search-dialog";
 import { Topbar } from "./topbar";
 
@@ -16,7 +17,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<div className="h-topbar shrink-0 border-b" />}>
           <Topbar />
         </Suspense>
-        <div className="@container/shell min-h-0 flex-1 overflow-y-auto bg-muted/40 p-4 dark:bg-transparent">{children}</div>
+        <div className="@container/shell min-h-0 flex-1 overflow-y-auto bg-muted/40 p-4 dark:bg-transparent">
+          {/* Reads the URL too, but only ever renders behind WorkspaceGate's own boundary. */}
+          <BureauScope>{children}</BureauScope>
+        </div>
       </SidebarInset>
       {/* Also reads the URL, for the workspace; it renders nothing until opened, so no fallback. */}
       <Suspense fallback={null}>

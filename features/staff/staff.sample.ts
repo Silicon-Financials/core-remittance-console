@@ -1,3 +1,4 @@
+import type { BranchWithPickups } from "@/features/branch/branch.types";
 import type { StaffActivity, StaffInvitation, StaffMember } from "./staff.types";
 
 export const SAMPLE_STAFF_NOW = Date.UTC(2026, 11, 1, 12);
@@ -12,11 +13,27 @@ export const SAMPLE_INVITATIONS: StaffInvitation[] = [
   { id: "inv-4", email: "kumba@example.com", role: "OPERATIONS", status: "PENDING", createdAt: at(-60_000), sentAt: null, deliveryLeaseUntil: at(60_000), expiresAt: at(7 * DAY) },
 ];
 
-// Stand-in until the staff slice is wired; delete with it. Branches match the branches sample.
+// Stand-in until the staff slice is wired; delete with it.
 const SERREKUNDA = { id: "branch-2", code: "SRK", name: "Serrekunda Market" };
 const BANJUL = { id: "branch-1", code: "BJL", name: "Banjul" };
 const BRIKAMA = { id: "branch-3", code: "BRK", name: "Brikama" };
 const BASSE = { id: "branch-5", code: "BSE", name: "Basse Santa Su" };
+
+const sampleBranch = (branch: NonNullable<StaffMember["branch"]>, pickupsThisWeek: number): BranchWithPickups => ({
+  ...branch,
+  country: "GM",
+  status: "ENABLED",
+  pickupsThisWeek,
+  createdAt: at(-90 * DAY),
+  updatedAt: at(-90 * DAY),
+});
+
+export const SAMPLE_BRANCHES: BranchWithPickups[] = [
+  sampleBranch(SERREKUNDA, 142),
+  sampleBranch(BANJUL, 96),
+  sampleBranch(BRIKAMA, 61),
+  sampleBranch(BASSE, 23),
+];
 
 interface MemberSeed {
   id: string;
