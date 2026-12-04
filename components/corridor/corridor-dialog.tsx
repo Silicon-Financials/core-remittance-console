@@ -5,27 +5,31 @@ import { ArrowRightIcon } from "lucide-react";
 
 import { RecordDialog } from "@/components/record-dialog";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCorridorRoutes, useCreateRoute, useSetRouteEnabled, useUpdateCorridor } from "@/features/corridor/corridor.hooks";
 import { COUNTRY_NAME } from "@/features/customer/customer.labels";
 import { canEditCorridors } from "@/features/corridor/corridor.rules";
-import type { Corridor, CorridorRoute } from "@/features/corridor/corridor.types";
+import type { CorridorChanges, CorridorRoute, CorridorRow, NewRouteInput } from "@/features/corridor/corridor.types";
 import { minorToInput, parseMinor } from "@/lib/money";
-import { toast } from "@/lib/toast";
 import { useBureau } from "@/features/workspace/workspace.hooks";
 import { CorridorSettings, type CorridorDraft } from "./corridor-settings";
 import { CountryFlag } from "./country-flag";
 import { RouteList } from "./route-list";
 
 interface CorridorDialogProps {
-  corridor: Corridor;
-  routes: CorridorRoute[];
+  corridor: CorridorRow;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onDisableRoute: (route: CorridorRoute) => void;
 }
 
-export function CorridorDialog({ corridor, routes, isOpen, onOpenChange, onDisableRoute }: CorridorDialogProps) {
+export function CorridorDialog({ corridor, isOpen, onOpenChange, onDisableRoute }: CorridorDialogProps) {
   const { role } = useBureau();
   const canEdit = canEditCorridors(role);
+  const routes = useCorridorRoutes(corridor.id);
+  const updateCorridor = useUpdateCorridor();
+  const createRoute = useCreateRoute();
+  const setRouteEnabled = useSetRouteEnabled();
   const saved: CorridorDraft = {
     min: minorToInput(corridor.minSendMinor, corridor.sendCurrency),
     max: minorToInput(corridor.maxSendMinor, corridor.sendCurrency),
@@ -45,11 +49,32 @@ export function CorridorDialog({ corridor, routes, isOpen, onOpenChange, onDisab
   else if (min > max) limitError = "The smallest transfer can't be more than the largest.";
   const isDirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
-  const sampleOnly = () => toast("Sample data: nothing was sent");
+  // Only what differs from the saved corridor is sent.
+  const save = () => {
+    if (min === null || max === null) return;
+    const changes: CorridorChanges = {};
+    if (draft.min !== saved.min) changes.minSendMinor = min.toString();
+    if (draft.max !== saved.max) changes.maxSendMinor = max.toString();
+    if (draft.ttl !== saved.ttl) changes.quoteTtlSeconds = Number(draft.ttl);
+    if (draft.quotingEnabled !== saved.quotingEnabled) changes.quotingEnabled = draft.quotingEnabled;
+    updateCorridor.mutate({ corridorId: corridor.id, changes });
+  };
+
+  const addRoute = (input: NewRouteInput, onAdded: () => void) => {
+    createRoute.mutate({ corridorId: corridor.id, input }, { onSuccess: onAdded });
+  };
+
+  const enableRoute = (route: CorridorRoute) => {
+    setRouteEnabled.mutate({ corridorId: corridor.id, routeId: route.id, enabled: true });
+  };
+
+  const isEnabling = setRouteEnabled.isPending && setRouteEnabled.variables.enabled;
+  const enablingRouteId = isEnabling ? setRouteEnabled.variables.routeId : null;
+
   const footer = canEdit && isDirty ? (
     <>
-      <Button variant="ghost" onClick={() => setDraft(saved)}>Discard</Button>
-      <Button disabled={limitError !== null} onClick={sampleOnly}>Save changes</Button>
+      <Button variant="ghost" disabled={updateCorridor.isPending} onClick={() => setDraft(saved)}>Discard</Button>
+      <Button disabled={limitError !== null || updateCorridor.isPending} onClick={save}>{updateCorridor.isPending ? "Saving…" : "Save changes"}</Button>
     </>
   ) : undefined;
 
@@ -70,10 +95,27 @@ export function CorridorDialog({ corridor, routes, isOpen, onOpenChange, onDisab
           currency={corridor.sendCurrency}
           canEdit={canEdit}
           limitError={limitError}
-          hasRouteOn={routes.some((route) => route.enabled)}
+          hasRouteOn={corridor.enabledRouteCount > 0}
           onChange={setDraft}
         />
-        <RouteList routes={routes} canEdit={canEdit} onEnable={sampleOnly} onDisable={onDisableRoute} onAdd={sampleOnly} />
+        {routes.isPending && <Skeleton className="h-20 rounded-xl" />}
+        {routes.isError && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-[13px]">
+            We couldn’t load this corridor’s routes.
+            <Button variant="outline" size="sm" onClick={() => routes.refetch()}>Try again</Button>
+          </div>
+        )}
+        {routes.data && (
+          <RouteList
+            routes={routes.data}
+            canEdit={canEdit}
+            enablingRouteId={enablingRouteId}
+            isAddingRoute={createRoute.isPending}
+            onEnable={enableRoute}
+            onDisable={onDisableRoute}
+            onAdd={addRoute}
+          />
+        )}
       </div>
     </RecordDialog>
   );

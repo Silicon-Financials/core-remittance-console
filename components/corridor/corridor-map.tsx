@@ -3,22 +3,24 @@ import { Card } from "@/components/ui/card";
 import { COUNTRY_NAME } from "@/features/customer/customer.labels";
 import { CORRIDOR_STATE } from "@/features/corridor/corridor.labels";
 import { corridorState } from "@/features/corridor/corridor.rules";
-import type { Corridor, CorridorRoute } from "@/features/corridor/corridor.types";
+import type { ReactNode } from "react";
+
+import type { CorridorRow } from "@/features/corridor/corridor.types";
 import { formatMinor } from "@/lib/money";
 import { CountryFlag } from "./country-flag";
 
 const ROW_HEIGHT = 72;
 
 interface CorridorMapProps {
-  corridors: Corridor[];
-  routesOf: (corridorId: string) => CorridorRoute[];
-  onOpen: (corridor: Corridor) => void;
+  corridors: CorridorRow[];
+  /** Every corridor the bureau has, not only this page. */
+  total: number;
+  onOpen: (corridor: CorridorRow) => void;
+  footer: ReactNode;
 }
 
 /** Every corridor into The Gambia, beside the destination they all pay out in. */
-export function CorridorMap({ corridors, routesOf, onOpen }: CorridorMapProps) {
-  const quotingCount = corridors.filter((corridor) => corridorState(corridor.quotingEnabled, routesOf(corridor.id)) === "LIVE").length;
-
+export function CorridorMap({ corridors, total, onOpen, footer }: CorridorMapProps) {
   return (
     <Card className="@container/map gap-0 overflow-hidden py-0">
       <div className="border-b px-5 py-3.5">
@@ -28,9 +30,7 @@ export function CorridorMap({ corridors, routesOf, onOpen }: CorridorMapProps) {
       <div className="grid @4xl/map:grid-cols-[minmax(0,1fr)_220px]">
         <ul aria-label="Corridors">
           {corridors.map((corridor) => {
-            const routes = routesOf(corridor.id);
-            const state = CORRIDOR_STATE[corridorState(corridor.quotingEnabled, routes)];
-            const routesOn = routes.filter((route) => route.enabled).length;
+            const state = CORRIDOR_STATE[corridorState(corridor.quotingEnabled, corridor.enabledRouteCount)];
             return (
               <li key={corridor.id} className="border-b last:border-b-0" style={{ height: ROW_HEIGHT }}>
                 <button
@@ -48,8 +48,8 @@ export function CorridorMap({ corridors, routesOf, onOpen }: CorridorMapProps) {
                     <span className="mt-1 block text-xs text-muted-foreground">Per transfer</span>
                   </span>
                   <span className="hidden text-[13px] leading-tight @2xl/map:block">
-                    <span className="tabular-nums">{routesOn} of {routes.length}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">Routes on</span>
+                    <span className="tabular-nums">{corridor.enabledRouteCount}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">Enabled routes</span>
                   </span>
                   <span className={`justify-self-end rounded-full px-2 py-0.5 text-[11px] font-medium ${state.tone}`}>{state.label}</span>
                 </button>
@@ -65,9 +65,10 @@ export function CorridorMap({ corridors, routesOf, onOpen }: CorridorMapProps) {
             <p className="text-sm font-medium">The Gambia</p>
             <p className="mt-1 text-xs text-muted-foreground">Paid out in GMD</p>
           </div>
-          <p className="rounded-full bg-muted px-2.5 py-1 text-xs tabular-nums">{quotingCount} of {corridors.length} quoting</p>
+          <p className="rounded-full bg-muted px-2.5 py-1 text-xs tabular-nums">{total === 1 ? "1 corridor" : `${total} corridors`}</p>
         </div>
       </div>
+      {footer}
     </Card>
   );
 }

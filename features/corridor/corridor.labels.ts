@@ -5,7 +5,7 @@ export const FUNDING_METHOD: Record<FundingMethod, string> = { BANK_TRANSFER: "B
 export const PAYOUT_METHOD: Record<PayoutMethod, string> = { BANK_ACCOUNT: "Bank account", MOBILE_WALLET: "Mobile wallet", CASH_PICKUP: "Cash pickup" };
 
 export const CORRIDOR_STATE: Record<CorridorState, { label: string; tone: string }> = {
-  LIVE: { label: "Quoting", tone: "bg-success text-success-foreground" },
+  QUOTING: { label: "Quoting on", tone: "bg-success text-success-foreground" },
   NO_ROUTE: { label: "No route on", tone: "bg-warning text-warning-foreground" },
   OFF: { label: "Off", tone: "bg-neutral text-neutral-foreground" },
 };

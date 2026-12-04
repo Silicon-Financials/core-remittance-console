@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PanelEmpty } from "@/components/panel-empty";
 import { Card } from "@/components/ui/card";
-import { SAMPLE_CORRIDORS } from "@/features/corridor/corridor.sample";
+import { SAMPLE_CORRIDORS } from "@/features/pricing/pricing.sample";
 import { canEditLimits, capsByCurrency } from "@/features/currency-limit/currency-limit.rules";
 import { SAMPLE_LIMITS } from "@/features/currency-limit/currency-limit.sample";
 import type { CurrencyCap } from "@/features/currency-limit/currency-limit.types";

@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { COUNTRY_NAME } from "@/features/customer/customer.labels";
 import { QUOTE_TTL_OPTIONS } from "@/features/corridor/corridor.labels";
-import { ORIGIN_CURRENCY } from "@/features/corridor/corridor.sample";
-import type { Corridor } from "@/features/corridor/corridor.types";
+import { ORIGIN_CURRENCY } from "@/features/corridor/corridor.rules";
+import type { NewCorridorInput } from "@/features/corridor/corridor.types";
 import { parseMinor } from "@/lib/money";
 import { CountryFlag } from "./country-flag";
 
@@ -18,12 +18,12 @@ const ORIGINS = Object.fromEntries(Object.keys(ORIGIN_CURRENCY).map((country) =>
 const CURRENCIES: Record<string, string> = { GBP: "GBP", EUR: "EUR", USD: "USD", SEK: "SEK" };
 
 interface NewCorridorDialogProps {
-  corridors: Corridor[];
-  onSave: () => void;
+  isSaving: boolean;
+  onSave: (input: NewCorridorInput) => void;
   onClose: () => void;
 }
 
-export function NewCorridorDialog({ corridors, onSave, onClose }: NewCorridorDialogProps) {
+export function NewCorridorDialog({ isSaving, onSave, onClose }: NewCorridorDialogProps) {
   const [origin, setOrigin] = useState("GB");
   const [currency, setCurrency] = useState(ORIGIN_CURRENCY.GB);
   const [min, setMin] = useState("");
@@ -32,12 +32,22 @@ export function NewCorridorDialog({ corridors, onSave, onClose }: NewCorridorDia
 
   const minMinor = parseMinor(min, currency);
   const maxMinor = parseMinor(max, currency);
-  const exists = corridors.some((corridor) => corridor.originCountry === origin && corridor.sendCurrency === currency);
+  // A corridor that already exists is refused by the API; only one page of them is loaded here.
   let problem: string | null = null;
-  if (exists) problem = `${ORIGINS[origin]} in ${currency} already has a corridor.`;
-  else if (minMinor !== null && minMinor === BigInt(0)) problem = "The smallest transfer must be more than zero.";
+  if (minMinor !== null && minMinor === BigInt(0)) problem = "The smallest transfer must be more than zero.";
   else if (minMinor !== null && maxMinor !== null && minMinor > maxMinor) problem = "The smallest transfer can't be more than the largest.";
   const isReady = problem === null && minMinor !== null && maxMinor !== null;
+
+  const save = () => {
+    if (minMinor === null || maxMinor === null) return;
+    onSave({
+      originCountry: origin,
+      sendCurrency: currency,
+      minSendMinor: minMinor.toString(),
+      maxSendMinor: maxMinor.toString(),
+      quoteTtlSeconds: Number(ttl),
+    });
+  };
 
   const changeOrigin = (next: string) => {
     setOrigin(next);
@@ -110,7 +120,7 @@ export function NewCorridorDialog({ corridors, onSave, onClose }: NewCorridorDia
         </div>
         <div className="flex gap-2 border-t px-5 py-3.5">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button className="flex-1" disabled={!isReady} onClick={onSave}>Add corridor</Button>
+          <Button className="flex-1" disabled={!isReady || isSaving} onClick={save}>{isSaving ? "Adding…" : "Add corridor"}</Button>
         </div>
       </DialogContent>
     </Dialog>

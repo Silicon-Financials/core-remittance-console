@@ -27,7 +27,7 @@ export function CorridorSettings({ draft, currency, canEdit, limitError, hasRout
       <label className="flex items-start justify-between gap-4 rounded-xl border px-4 py-3">
         <span className="leading-tight">
           <span className="block text-sm font-medium">Quote this corridor</span>
-          <span className="mt-1 block text-xs text-muted-foreground">Customers can get a price and send. Turn it on once a price is in place.</span>
+          <span className="mt-1 block text-xs text-muted-foreground">Customers get a quote once this is on, a price is active and a route is on.</span>
           {draft.quotingEnabled && !hasRouteOn && (
             <span className="mt-2 block text-xs text-warning-foreground">No route is on yet, so no transfer can be carried.</span>
           )}

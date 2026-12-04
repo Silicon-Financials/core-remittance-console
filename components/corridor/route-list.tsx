@@ -5,25 +5,26 @@ import { ArrowRightIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { FUNDING_METHOD, PAYOUT_METHOD } from "@/features/corridor/corridor.labels";
-import type { CorridorRoute } from "@/features/corridor/corridor.types";
+import type { CorridorRoute, NewRouteInput } from "@/features/corridor/corridor.types";
 import { RouteForm } from "./route-form";
 
 interface RouteListProps {
   routes: CorridorRoute[];
   canEdit: boolean;
+  /** The route being turned on right now, while both partners are asked. */
+  enablingRouteId: string | null;
+  isAddingRoute: boolean;
   onEnable: (route: CorridorRoute) => void;
   onDisable: (route: CorridorRoute) => void;
-  onAdd: () => void;
+  /** Calls onAdded once the API has the route, so the form stays open on a failure. */
+  onAdd: (input: NewRouteInput, onAdded: () => void) => void;
 }
 
 /** Each way money can move through the corridor: how it comes in, and who pays it out. */
-export function RouteList({ routes, canEdit, onEnable, onDisable, onAdd }: RouteListProps) {
+export function RouteList({ routes, canEdit, enablingRouteId, isAddingRoute, onEnable, onDisable, onAdd }: RouteListProps) {
   const [isAdding, setAdding] = useState(false);
 
-  const add = () => {
-    onAdd();
-    setAdding(false);
-  };
+  const add = (input: NewRouteInput) => onAdd(input, () => setAdding(false));
 
   return (
     <div className="flex flex-col gap-3">
@@ -50,13 +51,17 @@ export function RouteList({ routes, canEdit, onEnable, onDisable, onAdd }: Route
                 </span>
               </span>
               {canEdit && route.enabled && <Button variant="outline" size="sm" onClick={() => onDisable(route)}>Turn off</Button>}
-              {canEdit && !route.enabled && <Button variant="outline" size="sm" onClick={() => onEnable(route)}>Turn on</Button>}
+              {canEdit && !route.enabled && (
+                <Button variant="outline" size="sm" disabled={enablingRouteId !== null} onClick={() => onEnable(route)}>
+                  {enablingRouteId === route.id ? "Checking…" : "Turn on"}
+                </Button>
+              )}
               {!canEdit && <span className="text-xs text-muted-foreground">{route.enabled ? "On" : "Off"}</span>}
             </li>
           ))}
         </ul>
       )}
-      {isAdding && <RouteForm routes={routes} onAdd={add} onCancel={() => setAdding(false)} />}
+      {isAdding && <RouteForm routes={routes} isSaving={isAddingRoute} onAdd={add} onCancel={() => setAdding(false)} />}
     </div>
   );
 }

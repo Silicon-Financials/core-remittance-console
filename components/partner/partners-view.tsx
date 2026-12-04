@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PartnerConnectionsIcon } from "@/components/icons/settings-icons";
 import { PageHeader } from "@/components/page-header";
-import { SAMPLE_CORRIDORS, SAMPLE_ROUTES } from "@/features/corridor/corridor.sample";
+import { SAMPLE_CORRIDORS, SAMPLE_ROUTES } from "@/features/pricing/pricing.sample";
 import { PAUSE_PARTNER } from "@/features/partner/partner.actions";
 import { PARTNER_ROLE } from "@/features/partner/partner.labels";
 import { partnerUsage } from "@/features/partner/partner.rules";

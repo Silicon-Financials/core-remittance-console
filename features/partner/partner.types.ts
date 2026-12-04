@@ -1,3 +1,5 @@
+import type { PartnerRef } from "@/features/settlement/settlement.types";
+
 /** What a partner does for the bureau. Not served by the API yet; see the wiring notes. */
 export type PartnerRole = "COLLECTS" | "PAYS_OUT";
 /** Plain status for bureau staff, derived from the connection's fields. */
@@ -33,4 +35,10 @@ export interface PartnerConnection {
   needsWebhookSecret: boolean;
   webhookUrl: string | null;
   lastIssue: PartnerIssue | null;
+}
+
+/** GET /ops/tenants/:tenantId/partner-connections, read for pickers. */
+export interface PartnerOptionsPage {
+  data: PartnerRef[];
+  pagination: { page: number; limit: number; total: number; totalPages: number; hasNextPage: boolean };
 }
