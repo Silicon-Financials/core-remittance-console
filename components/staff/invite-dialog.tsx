@@ -9,21 +9,34 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ROLE_FILTER, ROLE_PURPOSE } from "@/features/staff/staff.labels";
 import { inviteProblem } from "@/features/staff/staff.rules";
-import type { StaffInvitation, StaffMember } from "@/features/staff/staff.types";
+import type { InviteInput } from "@/features/staff/staff.types";
 
 const ROLES = Object.keys(ROLE_FILTER) as TenantRole[];
 
 interface InviteDialogProps {
-  staff: StaffMember[];
-  invitations: StaffInvitation[];
-  onSend: () => void;
+  isSending: boolean;
+  onSend: (input: InviteInput) => void;
   onClose: () => void;
 }
 
-export function InviteDialog({ staff, invitations, onSend, onClose }: InviteDialogProps) {
+export function InviteDialog({ isSending, onSend, onClose }: InviteDialogProps) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<TenantRole | null>(null);
-  const problem = inviteProblem(email, staff, invitations);
+  const [lastSend, setLastSend] = useState<InviteInput | null>(null);
+  const problem = inviteProblem(email);
+
+  const send = () => {
+    if (role === null) return;
+    const address = email.trim().toLowerCase();
+
+    // A retry of the same email and role reuses its key, so a send that already went through is not repeated.
+    let idempotencyKey = crypto.randomUUID();
+    if (lastSend && lastSend.email === address && lastSend.role === role) idempotencyKey = lastSend.idempotencyKey;
+
+    const input = { email: address, role, idempotencyKey };
+    setLastSend(input);
+    onSend(input);
+  };
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) onClose();
@@ -70,7 +83,7 @@ export function InviteDialog({ staff, invitations, onSend, onClose }: InviteDial
         </div>
         <div className="flex gap-2 border-t px-5 py-3.5">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button className="flex-1" disabled={problem !== null || role === null} onClick={onSend}>Send invitation</Button>
+          <Button className="flex-1" disabled={problem !== null || role === null || isSending} onClick={send}>Send invitation</Button>
         </div>
       </DialogContent>
     </Dialog>

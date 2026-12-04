@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useBureau } from "@/features/workspace/workspace.hooks";
 import { axiosInstance } from "@/lib/axios";
@@ -17,6 +17,23 @@ export const useBranches = ({ page, limit }: BranchesParams) => {
   });
 };
 
+const BRANCH_OPTIONS_PAGE_SIZE = 100;
+
+/** Every branch, a page at a time, for pickers. Shares the "branches" prefix, so branch writes refresh it. */
+export const useBranchOptions = () => {
+  const { tenantId } = useBureau();
+
+  return useInfiniteQuery({
+    queryKey: ["branches", tenantId, "options"],
+    queryFn: ({ pageParam }) =>
+      axiosInstance
+        .get<BranchesPage>(`/ops/tenants/${tenantId}/branches`, { params: { page: pageParam, limit: BRANCH_OPTIONS_PAGE_SIZE } })
+        .then((r) => r.data),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => (lastPage.pagination.hasNextPage ? lastPage.pagination.page + 1 : undefined),
+  });
+};
+
 export const useCreateBranch = () => {
   const queryClient = useQueryClient();
   const { tenantId } = useBureau();
@@ -26,7 +43,7 @@ export const useCreateBranch = () => {
       axiosInstance.post<{ data: Branch }>(`/ops/tenants/${tenantId}/branches`, input).then((r) => r.data.data),
     onSuccess: () => {
       toast.success("Branch added");
-      queryClient.invalidateQueries({ queryKey: ["branches", tenantId] });
+      void queryClient.invalidateQueries({ queryKey: ["branches", tenantId] });
     },
   });
 };
@@ -43,9 +60,9 @@ export const useUpdateBranch = () => {
       if (input.status === "ENABLED") message = "Branch turned on";
       if (input.status === "DISABLED") message = "Branch paused";
       toast.success(message);
-      queryClient.invalidateQueries({ queryKey: ["branches", tenantId] });
+      void queryClient.invalidateQueries({ queryKey: ["branches", tenantId] });
       // A teller's own branch name is part of their workspace access.
-      queryClient.invalidateQueries({ queryKey: ["console-access"] });
+      void queryClient.invalidateQueries({ queryKey: ["console-access"] });
     },
   });
 };

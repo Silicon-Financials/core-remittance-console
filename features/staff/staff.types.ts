@@ -10,6 +10,28 @@ export interface StaffMember {
   user: { name: string; email: string };
 }
 
+interface PageInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+}
+
+/** GET /ops/tenants/:tenantId/staff */
+export interface StaffPage {
+  data: StaffMember[];
+  pagination: PageInfo;
+}
+
+/** One toolbar filters both lists: staff by name or email, invitations by email. */
+export interface StaffListParams {
+  page: number;
+  limit: number;
+  search: string;
+  role: TenantRole | null;
+}
+
 /** A change waiting for its confirmation and audit reason. */
 export type StaffChange =
   | { kind: "ROLE"; member: StaffMember; role: TenantRole }
@@ -28,6 +50,19 @@ export interface StaffInvitation {
   /** Set while the email is being sent; a resend waits until it passes. */
   deliveryLeaseUntil: string | null;
   createdAt: string;
+}
+
+/** GET /ops/tenants/:tenantId/invitations */
+export interface InvitationsPage {
+  data: StaffInvitation[];
+  pagination: PageInfo;
+}
+
+export interface InviteInput {
+  email: string;
+  role: TenantRole;
+  /** The same key on a retry of the same email and role, so the API sends one email. */
+  idempotencyKey: string;
 }
 
 /** Derived for display: the API keeps an expired invitation as PENDING. */

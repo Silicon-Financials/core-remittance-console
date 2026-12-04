@@ -1,9 +1,8 @@
 import { PanelEmpty } from "@/components/panel-empty";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { Branch } from "@/features/branch/branch.types";
+import type { BranchPicker } from "@/features/branch/branch.types";
 import { ROLE_FILTER } from "@/features/staff/staff.labels";
-import { isOnlyAdmin } from "@/features/staff/staff.rules";
 import type { StaffChange, StaffMember } from "@/features/staff/staff.types";
 import { formatDay } from "@/lib/date";
 import { initialsOf } from "@/lib/initials";
@@ -13,14 +12,12 @@ const HEAD = "h-11 px-4 font-normal tracking-wide text-muted-foreground";
 
 interface StaffTableProps {
   rows: StaffMember[];
-  /** Everyone, not just this page: the only-admin check needs the whole bureau. */
-  staff: StaffMember[];
-  branches: Branch[];
+  branchPicker: BranchPicker;
   currentEmail: string;
   onChange: (change: StaffChange) => void;
 }
 
-export function StaffTable({ rows, staff, branches, currentEmail, onChange }: StaffTableProps) {
+export function StaffTable({ rows, branchPicker, currentEmail, onChange }: StaffTableProps) {
   return (
     <Table className="text-[13px]">
       <TableHeader>
@@ -71,7 +68,7 @@ export function StaffTable({ rows, staff, branches, currentEmail, onChange }: St
               </TableCell>
               <TableCell className="px-4 text-muted-foreground tabular-nums">{formatDay(member.createdAt)}</TableCell>
               <TableCell className="px-2 text-end">
-                <StaffMenu member={member} branches={branches} isOnlyAdmin={isOnlyAdmin(member, staff)} onChange={onChange} />
+                <StaffMenu member={member} branchPicker={branchPicker} onChange={onChange} />
               </TableCell>
             </TableRow>
           );

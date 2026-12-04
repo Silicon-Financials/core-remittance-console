@@ -14,18 +14,11 @@ export const inviteState = (invitation: StaffInvitation, now: number): InviteSta
 /** Whole days until the link stops working, at least 1 while it still works. */
 export const daysLeft = (invitation: StaffInvitation, now: number) => Math.max(1, Math.ceil((Date.parse(invitation.expiresAt) - now) / DAY_MS));
 
-/** Why an email can't be invited, matching the API's checks; null when it can. */
-export const inviteProblem = (email: string, staff: StaffMember[], invitations: StaffInvitation[]): string | null => {
-  const address = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return "Enter an email address, e.g. name@example.com.";
-  if (staff.some((member) => member.user.email.toLowerCase() === address)) return "This person is already on your staff.";
-  if (invitations.some((invitation) => invitation.email === address)) return "Already invited. Resend it from the Invited tab instead.";
+/** Only the format: whether the email is already a member or invited is the API's answer (409). */
+export const inviteProblem = (email: string): string | null => {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Enter an email address, e.g. name@example.com.";
   return null;
 };
-
-// Mirrors refuseLastAdmin: without an admin nobody can manage the bureau's staff.
-export const isOnlyAdmin = (member: StaffMember, staff: StaffMember[]) =>
-  member.role === "ADMIN" && staff.filter((other) => other.role === "ADMIN").length <= 1;
 
 /** Branches carrying more than 30% above the average load per person are flagged as stretched. */
 const STRETCHED_FACTOR = 1.3;

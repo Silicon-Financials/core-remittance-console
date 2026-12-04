@@ -17,10 +17,10 @@ export const ROLE_PURPOSE: Record<TenantRole, string> = {
 };
 
 export const INVITE_STATE: Record<InviteState, { label: string; dot: string; isProblem: boolean }> = {
-  WAITING: { label: "Waiting for them", dot: "bg-sky-500", isProblem: false },
-  SENDING: { label: "Sending the email", dot: "bg-muted-foreground/50", isProblem: false },
-  NOT_SENT: { label: "Email didn’t go out", dot: "bg-amber-500", isProblem: true },
-  EXPIRED: { label: "Link expired", dot: "bg-amber-500", isProblem: true },
+  WAITING: { label: "Sent", dot: "bg-sky-500", isProblem: false },
+  SENDING: { label: "Sending", dot: "bg-muted-foreground/50", isProblem: false },
+  NOT_SENT: { label: "Email not sent", dot: "bg-amber-500", isProblem: true },
+  EXPIRED: { label: "Expired", dot: "bg-amber-500", isProblem: true },
 };
 
 /** Role filter chips, in the order the table reads. */

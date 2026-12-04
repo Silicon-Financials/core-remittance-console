@@ -27,6 +27,14 @@ export interface BranchesParams {
   limit: number;
 }
 
+/** The branches loaded so far for a picker, and how to reach the rest. */
+export interface BranchPicker {
+  branches: Branch[];
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  onLoadMore: () => void;
+}
+
 export interface CreateBranchInput {
   code: string;
   name: string;
