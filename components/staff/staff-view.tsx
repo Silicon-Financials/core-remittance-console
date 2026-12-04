@@ -27,7 +27,7 @@ export function StaffView() {
   const [membersPage, setMembersPage] = useState(1);
   const [invitedPage, setInvitedPage] = useState(1);
   const [limit, setLimit] = useState(20);
-  const [isInviting, setInviting] = useState(false);
+  const [isInviteOpen, setInviteOpen] = useState(false);
   const inviteStaff = useInviteStaff();
 
   // One search and role filter serve both tabs: people and invitations both have an email and a role.
@@ -57,13 +57,13 @@ export function StaffView() {
   };
 
   // The dialog stays open on a failure, so the same email and role can be retried under the same key.
-  const sendInvite = (input: InviteInput) => inviteStaff.mutate(input, { onSuccess: () => setInviting(false) });
+  const sendInvite = (input: InviteInput) => inviteStaff.mutate(input, { onSuccess: () => setInviteOpen(false) });
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader title="Staff" description="Everyone with access to this bureau, what they do, and where they pay out cash." />
-        <Button onClick={() => setInviting(true)}><UserPlusIcon />Invite someone</Button>
+        <Button onClick={() => setInviteOpen(true)}><UserPlusIcon />Invite someone</Button>
       </div>
       <div className="flex flex-col gap-2">
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
@@ -88,7 +88,7 @@ export function StaffView() {
           </Tabs>
         </Card>
       </div>
-      {isInviting && <InviteDialog isSending={inviteStaff.isPending} onSend={sendInvite} onClose={() => setInviting(false)} />}
+      {isInviteOpen && <InviteDialog isSending={inviteStaff.isPending} onSend={sendInvite} onClose={() => setInviteOpen(false)} />}
     </div>
   );
 }
