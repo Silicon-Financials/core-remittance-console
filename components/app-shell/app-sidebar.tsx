@@ -2,8 +2,9 @@
 
 import { Suspense } from "react";
 
-import { Sidebar, SidebarContent, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
 import { useConsoleWorkspace } from "@/features/workspace/workspace.hooks";
+import { KybMeter } from "./kyb-meter";
 import { navSectionsFor } from "./nav-items";
 import { NavSection } from "./nav-section";
 import { WorkspaceSwitcher } from "./workspace-switcher";
@@ -22,6 +23,11 @@ function SidebarBody() {
           <NavSection key={`${workspace}-${section.label ?? "top"}`} section={section} />
         ))}
       </SidebarContent>
+      {workspace === "bureau" && (
+        <SidebarFooter className="px-3 pb-3 md:px-1">
+          <KybMeter />
+        </SidebarFooter>
+      )}
     </>
   );
 }

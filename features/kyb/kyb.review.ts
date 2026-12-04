@@ -1,4 +1,18 @@
-import type { KybDecision, KybQueueItem } from "./kyb.types";
+import type { KybDecision, KybDocumentType, KybFile, KybQueueItem, KybRequirement } from "./kyb.types";
+
+/** The platform's file carries no `missing` list, so the reviewer's checklist is read off the file itself. */
+export const reviewChecklist = (file: KybFile): KybRequirement[] => {
+  const hasDocument = (type: KybDocumentType) => file.documents.some((document) => document.type === type);
+  return [
+    { label: "Legal business name", isMet: Boolean(file.legalName), anchor: "kyb-legal-name" },
+    { label: "Registration number", isMet: Boolean(file.registrationNumber), anchor: "kyb-registration" },
+    { label: "Operating licence number", isMet: Boolean(file.licenceNumber), anchor: "kyb-licence" },
+    { label: "Registered address", isMet: Boolean(file.registeredAddress), anchor: "kyb-address" },
+    { label: "Business registration certificate", isMet: hasDocument("BUSINESS_REGISTRATION"), anchor: "kyb-doc-BUSINESS_REGISTRATION" },
+    { label: "Operating licence", isMet: hasDocument("OPERATING_LICENCE"), anchor: "kyb-doc-OPERATING_LICENCE" },
+    { label: "Tax ID, as a number or certificate", isMet: Boolean(file.tinNumber) || hasDocument("TIN_CERTIFICATE"), anchor: "kyb-tin" },
+  ];
+};
 
 export const QUEUE_TABS: { value: KybQueueItem["status"]; label: string }[] = [
   { value: "PENDING_REVIEW", label: "To review" },

@@ -1,4 +1,3 @@
-import { SAMPLE_KYB } from "./kyb.sample";
 import type { KybFile, KybQueueItem } from "./kyb.types";
 
 // Stand-in until the KYB review slice is wired; delete with it. Bureaus match the platform bureaus sample.
@@ -14,11 +13,13 @@ export const SAMPLE_KYB_QUEUE: KybQueueItem[] = [
 ];
 
 const submitted = (hoursAgo: number) => ({ submittedAt: at(hoursAgo) });
+// Each file overrides these once it has been reviewed.
+const UNREVIEWED = { reviewedAt: null, bureauMessage: null };
 
 /** The full file behind each queue item: the details and documents the bureau sent. */
 export const SAMPLE_KYB_FILES: Record<string, KybFile> = {
   "tenant-3": {
-    ...SAMPLE_KYB,
+    ...UNREVIEWED,
     status: "PENDING_REVIEW",
     legalName: "Banjul Forex Bureau Ltd",
     registrationNumber: "C-2021-11873",
@@ -33,7 +34,7 @@ export const SAMPLE_KYB_FILES: Record<string, KybFile> = {
     ],
   },
   "tenant-7": {
-    ...SAMPLE_KYB,
+    ...UNREVIEWED,
     status: "PENDING_REVIEW",
     legalName: "Brikama Money Transfer Co.",
     registrationNumber: "C-2024-02209",
@@ -48,7 +49,7 @@ export const SAMPLE_KYB_FILES: Record<string, KybFile> = {
     ],
   },
   "tenant-4": {
-    ...SAMPLE_KYB,
+    ...UNREVIEWED,
     status: "CHANGES_REQUESTED",
     legalName: "Westfield Money Services",
     registrationNumber: "C-2020-07761",
@@ -61,7 +62,7 @@ export const SAMPLE_KYB_FILES: Record<string, KybFile> = {
     documents: [{ id: "kd-7", type: "BUSINESS_REGISTRATION", contentType: "application/pdf", sizeBytes: 1_020_000, createdAt: at(210), ...submitted(200) }],
   },
   "tenant-6": {
-    ...SAMPLE_KYB,
+    ...UNREVIEWED,
     status: "APPROVED",
     legalName: "Senegambia Transfers Ltd",
     registrationNumber: "C-2019-00412",

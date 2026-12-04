@@ -29,6 +29,19 @@ export interface KybFile extends KybDetails {
   documents: KybDocument[];
 }
 
+/** The bureau's own file: the API adds what is still missing before it can be sent. */
+export interface BureauKyb extends KybFile {
+  missing: string[];
+}
+
+/** Only the details being replaced; the API has no way to clear one. */
+export type KybDetailChanges = Partial<Record<keyof KybDetails, string>>;
+
+export interface KybUpload {
+  type: KybDocumentType;
+  file: File;
+}
+
 /** A submitted bureau in the platform review queue, as the API lists it. */
 export interface KybQueueItem {
   tenantId: string;

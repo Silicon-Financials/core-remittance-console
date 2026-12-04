@@ -4,7 +4,8 @@ import { CheckIcon, ExternalLinkIcon, FileTextIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { DOCUMENT_TYPE, KYB_STATUS } from "@/features/kyb/kyb.labels";
-import { formatBytes, kybRequirements } from "@/features/kyb/kyb.rules";
+import { reviewChecklist } from "@/features/kyb/kyb.review";
+import { formatBytes } from "@/features/kyb/kyb.rules";
 import type { KybDecision, KybFile, KybQueueItem } from "@/features/kyb/kyb.types";
 import { formatDay } from "@/lib/date";
 import { toast } from "@/lib/toast";
@@ -19,7 +20,7 @@ interface KybFilePaneProps {
 
 /** Everything the bureau sent, laid out to check against its documents, with the decision at the bottom. */
 export function KybFilePane({ item, file, onDecide }: KybFilePaneProps) {
-  const requirements = kybRequirements(file, file.documents);
+  const requirements = reviewChecklist(file);
   const metCount = requirements.filter((requirement) => requirement.isMet).length;
   const details = [
     { label: "Legal name", value: file.legalName },

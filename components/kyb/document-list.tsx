@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DOCUMENT_TYPE } from "@/features/kyb/kyb.labels";
 import { ACCEPTED_DOCUMENT_TYPES, fileProblem, formatBytes } from "@/features/kyb/kyb.rules";
-import type { KybDocument, KybDocumentType } from "@/features/kyb/kyb.types";
+import type { KybDocument, KybDocumentType, KybUpload } from "@/features/kyb/kyb.types";
 import { formatDay } from "@/lib/date";
 
 const TYPES = Object.keys(DOCUMENT_TYPE) as KybDocumentType[];
@@ -17,11 +17,13 @@ interface DocumentRowProps {
   type: KybDocumentType;
   documents: KybDocument[];
   isEditable: boolean;
-  onUpload: () => void;
+  /** The type being uploaded right now, if any; one upload runs at a time. */
+  uploadingType: KybDocumentType | null;
+  onUpload: (upload: KybUpload) => void;
   onRemove: (document: KybDocument) => void;
 }
 
-function DocumentRow({ type, documents, isEditable, onUpload, onRemove }: DocumentRowProps) {
+function DocumentRow({ type, documents, isEditable, uploadingType, onUpload, onRemove }: DocumentRowProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const { label, hint } = DOCUMENT_TYPE[type];
@@ -33,7 +35,7 @@ function DocumentRow({ type, documents, isEditable, onUpload, onRemove }: Docume
     if (!file) return;
     const reason = fileProblem(file);
     setProblem(reason);
-    if (reason === null) onUpload();
+    if (reason === null) onUpload({ type, file });
   };
 
   return (
@@ -46,8 +48,10 @@ function DocumentRow({ type, documents, isEditable, onUpload, onRemove }: Docume
         {isEditable && (
           <>
             <input ref={inputRef} type="file" accept={ACCEPTED_DOCUMENT_TYPES.join(",")} className="sr-only" aria-label={`Upload ${label}`} onChange={choose} />
-            <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
-              <UploadIcon />{documents.length > 0 ? "Upload another" : "Upload"}
+            <Button variant="outline" size="sm" disabled={uploadingType !== null} onClick={() => inputRef.current?.click()}>
+              <UploadIcon />
+              {uploadingType === type && "Uploading…"}
+              {uploadingType !== type && (documents.length > 0 ? "Upload another" : "Upload")}
             </Button>
           </>
         )}
@@ -76,11 +80,12 @@ function DocumentRow({ type, documents, isEditable, onUpload, onRemove }: Docume
 interface DocumentListProps {
   documents: KybDocument[];
   isEditable: boolean;
-  onUpload: () => void;
+  uploadingType: KybDocumentType | null;
+  onUpload: (upload: KybUpload) => void;
   onRemove: (document: KybDocument) => void;
 }
 
-export function DocumentList({ documents, isEditable, onUpload, onRemove }: DocumentListProps) {
+export function DocumentList({ documents, isEditable, uploadingType, onUpload, onRemove }: DocumentListProps) {
   return (
     <Card className="gap-0 py-0">
       <div className="border-b px-5 py-3.5">
@@ -94,6 +99,7 @@ export function DocumentList({ documents, isEditable, onUpload, onRemove }: Docu
             type={type}
             documents={documents.filter((document) => document.type === type)}
             isEditable={isEditable}
+            uploadingType={uploadingType}
             onUpload={onUpload}
             onRemove={onRemove}
           />

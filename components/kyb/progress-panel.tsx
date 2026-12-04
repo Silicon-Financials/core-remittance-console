@@ -4,16 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { KYB_STATUS } from "@/features/kyb/kyb.labels";
 import { canSubmit, isEditable, kybRequirements } from "@/features/kyb/kyb.rules";
-import type { KybFile } from "@/features/kyb/kyb.types";
+import type { BureauKyb } from "@/features/kyb/kyb.types";
 
 interface ProgressPanelProps {
-  file: KybFile;
+  file: BureauKyb;
+  isSubmitting: boolean;
   onSubmit: () => void;
 }
 
 /** What's done and what's left, one segment per requirement, with the send button at the end. */
-export function ProgressPanel({ file, onSubmit }: ProgressPanelProps) {
-  const requirements = kybRequirements(file, file.documents);
+export function ProgressPanel({ file, isSubmitting, onSubmit }: ProgressPanelProps) {
+  const requirements = kybRequirements(file.missing);
   const doneCount = requirements.filter((requirement) => requirement.isMet).length;
   const isReady = canSubmit(file);
 
@@ -46,7 +47,7 @@ export function ProgressPanel({ file, onSubmit }: ProgressPanelProps) {
 
       {isEditable(file.status) && (
         <div className="mt-4 border-t pt-4">
-          <Button className="w-full" disabled={!isReady} onClick={onSubmit}>Send for review</Button>
+          <Button className="w-full" disabled={!isReady || isSubmitting} onClick={onSubmit}>{isSubmitting ? "Sending…" : "Send for review"}</Button>
           {!isReady && <p className="mt-2 text-center text-xs text-muted-foreground">Finish every item to send it.</p>}
         </div>
       )}
