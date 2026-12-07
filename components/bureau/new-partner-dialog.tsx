@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SAMPLE_PROVIDERS } from "@/features/partner/partner.sample";
+import { SAMPLE_PROVIDERS } from "@/features/bureau/bureau.sample";
 
 type Environment = "LIVE" | "SANDBOX";
 

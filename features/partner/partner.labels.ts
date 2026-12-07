@@ -1,7 +1,6 @@
 import { PAYOUT_METHOD } from "@/features/corridor/corridor.labels";
 import { COUNTRY_NAME } from "@/features/customer/customer.labels";
-import type { PartnerUsage } from "./partner.rules";
-import type { PartnerRole, PartnerState } from "./partner.types";
+import type { ConfiguredUsage, NextActionKind, PartnerState } from "./partner.types";
 
 export const PARTNER_STATE: Record<PartnerState, { label: string; tone: string; dot: string }> = {
   ACTIVE: { label: "Active", tone: "bg-success text-success-foreground", dot: "bg-emerald-500" },
@@ -9,9 +8,10 @@ export const PARTNER_STATE: Record<PartnerState, { label: string; tone: string; 
   PAUSED: { label: "Paused", tone: "bg-neutral text-neutral-foreground", dot: "bg-muted-foreground/50" },
 };
 
-export const PARTNER_ROLE: Record<PartnerRole, { heading: string; verb: string; tile: string }> = {
-  COLLECTS: { heading: "Collect money from senders", verb: "Collects", tile: "bg-primary/10 text-primary" },
-  PAYS_OUT: { heading: "Pay out in The Gambia", verb: "Pays out", tile: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300" },
+export const NEXT_ACTION: Record<NextActionKind, string> = {
+  FINISH_SETUP: "Finish setup",
+  ADD_SETTLEMENT: "Add settlement terms",
+  TURN_ON: "Turn on",
 };
 
 /** Settlement terms as a sentence a bureau person reads, not a field name. */
@@ -23,14 +23,30 @@ export const settlementSentence = (payoutPrefunded: boolean, settlementCycleDays
   return `Settles ${settlementCycleDays} days after each transfer`;
 };
 
-/** One line on where the partner works, e.g. "Collects from United Kingdom and United States". */
-export const purposeLine = (role: PartnerRole, usage: PartnerUsage): string => {
-  if (role === "COLLECTS") {
-    const countries = usage.countries.map((country) => COUNTRY_NAME[country] ?? country);
-    if (countries.length === 0) return "Not used by a corridor yet";
-    return `Collects from ${countries.join(" and ")}`;
+export const NOT_IN_USE = "Not in use yet";
+
+/** The directory's short labels: "Collects", "Pays out", both, or "Not in use yet". */
+export const usageLabels = (usage: ConfiguredUsage): string[] => {
+  const labels: string[] = [];
+  if (usage.collectsFrom.length > 0) labels.push("Collects");
+  if (usage.paysOutBy.length > 0) labels.push("Pays out");
+  if (labels.length === 0) labels.push(NOT_IN_USE);
+  return labels;
+};
+
+const listOf = new Intl.ListFormat("en", { type: "conjunction" });
+
+/** Worded as "set up to", never "collects": a route that is off still counts, so this can't promise payments work. */
+export const usageSentences = (usage: ConfiguredUsage): string[] => {
+  const sentences: string[] = [];
+  if (usage.collectsFrom.length > 0) {
+    const countries = usage.collectsFrom.map((country) => COUNTRY_NAME[country] ?? country);
+    sentences.push(`Set up to collect from ${listOf.format(countries)}`);
   }
-  const methods = usage.payoutMethods.map((method) => PAYOUT_METHOD[method].toLowerCase());
-  if (methods.length === 0) return "Not used by a corridor yet";
-  return `Pays out to ${methods.join(" and ")}`;
+  if (usage.paysOutBy.length > 0) {
+    const methods = usage.paysOutBy.map((method) => PAYOUT_METHOD[method].toLowerCase());
+    sentences.push(`Set up to pay out by ${listOf.format(methods)}`);
+  }
+  if (sentences.length === 0) sentences.push("Not set up on any route yet");
+  return sentences;
 };

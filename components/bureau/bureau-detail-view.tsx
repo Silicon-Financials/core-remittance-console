@@ -10,9 +10,8 @@ import { PanelEmpty } from "@/components/panel-empty";
 import { CANCEL_INVITE } from "@/features/staff/staff.actions";
 import { APP_TURN_OFF, APP_TURN_ON, BUREAU_ACTION, BUREAU_STANDING } from "@/features/bureau/bureau.labels";
 import { bureauStanding } from "@/features/bureau/bureau.rules";
-import { SAMPLE_BUREAUS, SAMPLE_BUREAU_APPS, SAMPLE_BUREAU_INVITATIONS, SAMPLE_PLATFORM_NOW } from "@/features/bureau/bureau.sample";
+import { SAMPLE_BUREAUS, SAMPLE_BUREAU_APPS, SAMPLE_BUREAU_INVITATIONS, SAMPLE_BUREAU_PARTNERS, SAMPLE_PLATFORM_NOW, SAMPLE_PROVIDERS } from "@/features/bureau/bureau.sample";
 import { PartnerKeysDialog } from "@/components/partner/partner-keys-dialog";
-import { SAMPLE_PARTNERS, SAMPLE_PROVIDERS } from "@/features/partner/partner.sample";
 import type { PartnerConnection } from "@/features/partner/partner.types";
 import { formatDay } from "@/lib/date";
 import { toast } from "@/lib/toast";
@@ -36,9 +35,6 @@ export function BureauDetailView({ bureauId }: { bureauId: string }) {
   }
 
   const standing = BUREAU_STANDING[bureauStanding(bureau)];
-  // Gomindz-managed accounts only; the bureau's own accounts are its business.
-  const partners = SAMPLE_PARTNERS.filter((partner) => partner.managedBy === "PLATFORM");
-
   const finish = () => {
     sampleOnly();
     setPending(null);
@@ -58,15 +54,12 @@ export function BureauDetailView({ bureauId }: { bureauId: string }) {
       status: "DISABLED",
       payoutPrefunded: false,
       settlementCycleDays: null,
+      needsCredentials: true,
       hasCredentials: false,
+      needsWebhookSecret: provider?.needsWebhookSecret ?? true,
       hasWebhookSecret: false,
       createdAt: now,
       updatedAt: now,
-      roles: [provider?.role ?? "COLLECTS"],
-      needsCredentials: true,
-      needsWebhookSecret: provider?.needsWebhookSecret ?? true,
-      webhookUrl: `https://api.gomindz.com/webhooks/${draft.providerKey}/conn-new-${draft.providerKey}`,
-      lastIssue: null,
     });
   };
 
@@ -98,11 +91,12 @@ export function BureauDetailView({ bureauId }: { bureauId: string }) {
         onResend={sampleOnly}
         onCancel={(invitation) => setPending({ copy: CANCEL_INVITE, summary: invitation.email })}
       />
-      <BureauPartnersSection partners={partners} onAdd={() => setAddingPartner(true)} onUpdateKeys={setKeysFor} />
+      <BureauPartnersSection partners={SAMPLE_BUREAU_PARTNERS} onAdd={() => setAddingPartner(true)} onUpdateKeys={setKeysFor} />
       {isAddingPartner && <NewPartnerDialog bureauName={bureau.name} onSave={addPartner} onClose={() => setAddingPartner(false)} />}
       {keysFor && (
         <PartnerKeysDialog
           partner={keysFor}
+          isSaving={false}
           onSave={() => {
             sampleOnly();
             setKeysFor(null);

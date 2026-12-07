@@ -1,40 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { CopyIcon, EyeIcon, EyeOffIcon, LockIcon, SparklesIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LockIcon, SparklesIcon } from "lucide-react";
 
 import { FieldRow } from "@/components/field-row";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { generateWebhookSecret, MIN_WEBHOOK_SECRET, secretsProblem, type CredentialField } from "@/features/partner/partner.secrets";
-import type { PartnerConnection } from "@/features/partner/partner.types";
-import { toast } from "@/lib/toast";
+import type { PartnerConnection, PartnerSecrets } from "@/features/partner/partner.types";
 import { CredentialRows } from "./credential-rows";
 
 interface PartnerKeysDialogProps {
   partner: PartnerConnection;
-  onSave: () => void;
+  isSaving: boolean;
+  onSave: (secrets: PartnerSecrets) => void;
   onClose: () => void;
 }
 
-/** Write-only: what is saved here is encrypted on the server and never shown again, only "Saved". */
-export function PartnerKeysDialog({ partner, onSave, onClose }: PartnerKeysDialogProps) {
+/** Write-only: what is saved here is encrypted on the server and never shown again. Closing the dialog drops what was typed. */
+export function PartnerKeysDialog({ partner, isSaving, onSave, onClose }: PartnerKeysDialogProps) {
   const [credentials, setCredentials] = useState<CredentialField[]>([{ name: "", value: "" }]);
   const [webhookSecret, setWebhookSecret] = useState("");
   const [isShown, setShown] = useState(false);
   const problem = secretsProblem({ credentials, webhookSecret, needsWebhookSecret: partner.needsWebhookSecret });
   const isReplacing = partner.hasCredentials || partner.hasWebhookSecret;
-  const hasTyped = webhookSecret !== "" || credentials.some((field) => field.name !== "" || field.value !== "");
-
-  const copyWebhookUrl = async () => {
-    if (!partner.webhookUrl) return;
-    await navigator.clipboard.writeText(partner.webhookUrl);
-    toast.success("Webhook URL copied");
-  };
+  const filled = credentials.filter((field) => field.name.trim() !== "" || field.value !== "");
+  const hasTyped = webhookSecret !== "" || filled.length > 0;
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) onClose();
+  };
+
+  // Only what was typed is sent, so replacing one secret leaves the other as saved.
+  const save = () => {
+    const secrets: PartnerSecrets = {};
+    if (filled.length > 0) secrets.credentials = Object.fromEntries(filled.map((field) => [field.name.trim(), field.value]));
+    if (webhookSecret !== "") secrets.webhookSecret = webhookSecret;
+    onSave(secrets);
   };
 
   return (
@@ -70,14 +73,6 @@ export function PartnerKeysDialog({ partner, onSave, onClose }: PartnerKeysDialo
               </InputGroup>
             </FieldRow>
           )}
-          {partner.needsWebhookSecret && partner.webhookUrl && (
-            <FieldRow label="Webhook URL to give the provider">
-              <div className="flex h-8 items-center gap-2 rounded-lg border border-border/60 bg-muted/40 ps-2.5 pe-1">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground/80">{partner.webhookUrl}</span>
-                <Button variant="ghost" size="icon-xs" aria-label="Copy webhook URL" onClick={copyWebhookUrl}><CopyIcon /></Button>
-              </div>
-            </FieldRow>
-          )}
           <div className="flex items-start justify-between gap-3">
             <p className="flex items-start gap-2 text-xs text-muted-foreground">
               <LockIcon className="mt-0.5 size-3.5 shrink-0" />Encrypted when saved and never shown again. To change them later, replace them here.
@@ -90,7 +85,7 @@ export function PartnerKeysDialog({ partner, onSave, onClose }: PartnerKeysDialo
         </div>
         <div className="flex gap-2 border-t px-5 py-3.5">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button className="flex-1" disabled={problem !== null} onClick={onSave}>Save keys</Button>
+          <Button className="flex-1" disabled={problem !== null || isSaving} onClick={save}>{isSaving ? "Saving…" : "Save keys"}</Button>
         </div>
       </DialogContent>
     </Dialog>

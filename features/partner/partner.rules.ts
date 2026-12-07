@@ -1,4 +1,3 @@
-import type { CorridorRoute, Corridor, PayoutMethod } from "@/features/corridor/corridor.types";
 import type { NextActionKind, PartnerConnection, PartnerState } from "./partner.types";
 
 /** What still stops the partner from carrying transfers, in plain words. */
@@ -18,57 +17,28 @@ export const partnerState = (partner: PartnerConnection): PartnerState => {
   return "ACTIVE";
 };
 
-const NEXT_ACTION: Record<NextActionKind, string> = {
-  CONTACT: "Contact Gomindz",
-  FINISH_SETUP: "Finish setup",
-  ADD_SETTLEMENT: "Add settlement terms",
-  TURN_ON: "Turn on",
-};
+export interface PartnerAction {
+  /** Null when only Gomindz can act, so the reason shows with no button. */
+  kind: NextActionKind | null;
+  reason: string;
+}
 
-/** The one thing the bureau can do about a partner that isn't working, with why; null when nothing is needed. */
-export const nextAction = (partner: PartnerConnection): { kind: NextActionKind; label: string; reason: string } | null => {
+/** Why a partner isn't working and the one thing the bureau can do about it; null when nothing is needed. */
+export const nextAction = (partner: PartnerConnection): PartnerAction | null => {
   const state = partnerState(partner);
+  if (state === "ACTIVE") return null;
+
+  // Gomindz runs this account, so the bureau has nothing to press.
+  if (partner.managedBy === "PLATFORM") {
+    if (state === "SETUP_NEEDED") return { kind: null, reason: "Gomindz is finishing the setup" };
+    return { kind: null, reason: "Paused by Gomindz" };
+  }
+
+  if (state === "PAUSED") return { kind: "TURN_ON", reason: "Paused, so no new transfers use it" };
+
   const missing = missingSetup(partner);
-  const isOurs = partner.managedBy === "TENANT";
-  let kind: NextActionKind | null = null;
-  let reason = "";
-
-  // A failure on the partner's side, or an account Gomindz manages: only Gomindz can fix it.
-  if (partner.lastIssue) {
-    kind = "CONTACT";
-    reason = partner.lastIssue.summary;
-  } else if (state === "SETUP_NEEDED" && !isOurs) {
-    kind = "CONTACT";
-    reason = "Gomindz is finishing the setup";
-  } else if (state === "PAUSED" && !isOurs) {
-    kind = "CONTACT";
-    reason = "Paused by Gomindz";
-  } else if (state === "SETUP_NEEDED" && missing.length === 1 && missing[0] === "Settlement terms") {
-    kind = "ADD_SETTLEMENT";
-    reason = "Settlement terms aren’t agreed yet";
-  } else if (state === "SETUP_NEEDED") {
-    kind = "FINISH_SETUP";
-    reason = `Missing ${missing.join(" and ").toLowerCase()}`;
-  } else if (state === "PAUSED") {
-    kind = "TURN_ON";
-    reason = "Paused, so no transfers use it";
+  if (missing.length === 1 && missing[0] === "Settlement terms") {
+    return { kind: "ADD_SETTLEMENT", reason: "Settlement terms aren’t agreed yet" };
   }
-
-  if (kind === null) return null;
-  return { kind, label: NEXT_ACTION[kind], reason };
+  return { kind: "FINISH_SETUP", reason: `Missing ${missing.join(" and ").toLowerCase()}` };
 };
-
-/** Where a partner is used, from the corridor routes; the API doesn't serve this per partner yet. */
-export const partnerUsage = (partnerId: string, corridors: Corridor[], routesOf: (corridorId: string) => CorridorRoute[]) => {
-  const countries: string[] = [];
-  const payoutMethods: PayoutMethod[] = [];
-  for (const corridor of corridors) {
-    for (const route of routesOf(corridor.id)) {
-      if (route.collectionConnection.id === partnerId && !countries.includes(corridor.originCountry)) countries.push(corridor.originCountry);
-      if (route.payoutConnection?.id === partnerId && !payoutMethods.includes(route.payoutMethod)) payoutMethods.push(route.payoutMethod);
-    }
-  }
-  return { countries, payoutMethods };
-};
-
-export type PartnerUsage = ReturnType<typeof partnerUsage>;
