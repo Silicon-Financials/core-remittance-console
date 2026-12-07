@@ -89,7 +89,7 @@ export function CorridorDialog({ corridor, isOpen, onOpenChange, onDisableRoute 
           <span className="font-mono text-sm">{corridor.receiveCurrency}</span>
           <CountryFlag country={corridor.destinationCountry} className="size-8" />
         </div>
-        <p className="-mt-3 text-xs text-muted-foreground">Countries and currencies are fixed once a corridor exists. To change them, add a new corridor.</p>
+        <p className="-mt-3 text-xs text-muted-foreground">Direction, countries and currencies are fixed once a corridor exists. To change them, add a new corridor.</p>
         <CorridorSettings
           draft={draft}
           currency={corridor.sendCurrency}

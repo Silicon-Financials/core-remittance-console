@@ -47,10 +47,13 @@ export interface CorridorsParams {
   limit: number;
 }
 
-/** What the bureau chooses for a new corridor; the rest is fixed for this release. Limits are minor-unit digit strings. */
+/** POST body for a new corridor. Limits are minor-unit digit strings in the send currency. */
 export interface NewCorridorInput {
+  direction: CorridorDirection;
   originCountry: string;
+  destinationCountry: string;
   sendCurrency: string;
+  receiveCurrency: string;
   minSendMinor: string;
   maxSendMinor: string;
   quoteTtlSeconds: number;

@@ -5,7 +5,6 @@ import { useBureau } from "@/features/workspace/workspace.hooks";
 import { apiErrorMessage } from "@/lib/api-error";
 import { axiosInstance } from "@/lib/axios";
 import { toast } from "@/lib/toast";
-import { CORRIDOR_DESTINATION } from "./corridor.rules";
 import type { CorridorChanges, CorridorRoute, CorridorsPage, CorridorsParams, NewCorridorInput, NewRouteInput } from "./corridor.types";
 
 export const useCorridors = ({ page, limit }: CorridorsParams) => {
@@ -37,7 +36,7 @@ export const useCreateCorridor = () => {
   const { tenantId } = useBureau();
 
   return useMutation({
-    mutationFn: (input: NewCorridorInput) => axiosInstance.post(`/ops/tenants/${tenantId}/corridors`, { ...CORRIDOR_DESTINATION, ...input }),
+    mutationFn: (input: NewCorridorInput) => axiosInstance.post(`/ops/tenants/${tenantId}/corridors`, input),
     onSuccess: () => {
       toast.success("Corridor added");
       void queryClient.invalidateQueries({ queryKey: ["corridors", tenantId] });
@@ -45,7 +44,7 @@ export const useCreateCorridor = () => {
     onError: (error) => {
       // The API's duplicate message lists column names, so it is said in plain words here.
       const isDuplicate = isAxiosError(error) && error.response?.status === 409;
-      if (isDuplicate) toast.error("You already have a corridor from that country in that currency.");
+      if (isDuplicate) toast.error("You already have that corridor, in that direction and currency.");
       else toast.error(apiErrorMessage(error));
     },
   });

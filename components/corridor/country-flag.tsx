@@ -10,6 +10,14 @@ const FLAGS: Record<string, ReactNode> = {
       <rect y="16" width="24" height="8" fill="#3A7728" />
     </>
   ),
+  SN: (
+    <>
+      <rect width="8" height="24" fill="#00853F" />
+      <rect x="8" width="8" height="24" fill="#FDEF42" />
+      <rect x="16" width="8" height="24" fill="#E31B23" />
+      <path d="M12 8.6l.8 2.4h2.5l-2 1.5.8 2.4-2.1-1.5-2.1 1.5.8-2.4-2-1.5h2.5z" fill="#00853F" />
+    </>
+  ),
   GB: (
     <>
       <rect width="24" height="24" fill="#012169" />
