@@ -1,32 +1,11 @@
 import { exponentOf } from "@/lib/money";
-import type { PairOffer, PriceVersion, VersionState } from "./pricing.types";
+import type { PriceVersion } from "./pricing.types";
 
 /** The API's limit on the percentage fee: 20%. */
 export const MAX_FEE_BPS = 2000;
 const RATE_PLACES = 10;
 const RATE_SCALE = BigInt(10) ** BigInt(RATE_PLACES);
 const BPS_PER_WHOLE = BigInt(10_000);
-
-/** Mirrors findOfferedPrice: a withdrawn or expired latest version offers nothing, and an older one never comes back. */
-export const pairOffer = (versions: PriceVersion[], now: number): PairOffer => {
-  const started = versions.filter((version) => Date.parse(version.validFrom) <= now);
-  const upcoming = versions.filter((version) => Date.parse(version.validFrom) > now);
-  const current = started[0] ?? null;
-  const next = upcoming.length > 0 ? upcoming[upcoming.length - 1] : null;
-
-  if (!current) return { state: "NO_PRICE", current, next };
-  if (current.status === "WITHDRAWN") return { state: "WITHDRAWN", current, next };
-  if (Date.parse(current.validUntil) <= now) return { state: "EXPIRED", current, next };
-  return { state: "OFFERED", current, next };
-};
-
-export const versionState = (version: PriceVersion, current: PriceVersion | null, now: number): VersionState => {
-  if (version.status === "WITHDRAWN") return "WITHDRAWN";
-  if (Date.parse(version.validFrom) > now) return "SCHEDULED";
-  if (version.id !== current?.id) return "REPLACED";
-  if (Date.parse(version.validUntil) <= now) return "EXPIRED";
-  return "OFFERED";
-};
 
 /** A typed rate to an integer scaled by 10^10, matching the API's rateSchema; null when invalid or zero. */
 export const parseRate = (text: string): bigint | null => {

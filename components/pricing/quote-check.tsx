@@ -5,12 +5,11 @@ import { useState } from "react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { parseRate, quotePrice } from "@/features/pricing/pricing.rules";
-import type { PriceVersion } from "@/features/pricing/pricing.types";
-import type { Corridor } from "@/features/corridor/corridor.types";
+import type { PriceCorridor, PriceVersion } from "@/features/pricing/pricing.types";
 import { formatMinor, minorToInput, parseMinor } from "@/lib/money";
 
 interface QuoteCheckProps {
-  corridor: Corridor;
+  corridor: PriceCorridor;
   price: PriceVersion;
 }
 

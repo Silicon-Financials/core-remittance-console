@@ -6,11 +6,7 @@ import { TimePicker } from "@/components/time-picker";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FUNDING_METHOD, PAYOUT_METHOD } from "@/features/corridor/corridor.labels";
-import { COUNTRY_NAME } from "@/features/customer/customer.labels";
-import type { PricePair } from "@/features/pricing/pricing.types";
-import type { DateTime, PublishPriceForm, StartMode } from "./use-publish-price";
+import type { DateTime, PriceForm, StartMode } from "./use-price-form";
 
 const START_MODES: { value: StartMode; label: string }[] = [
   { value: "NOW", label: "Now" },
@@ -29,25 +25,12 @@ function DateTimeField({ id, label, value, onChange }: { id: string; label: stri
   );
 }
 
-const pairLabel = (pair: PricePair) =>
-  `${COUNTRY_NAME[pair.corridor.originCountry] ?? pair.corridor.originCountry} · ${FUNDING_METHOD[pair.fundingMethod]} to ${PAYOUT_METHOD[pair.payoutMethod].toLowerCase()}`;
-
-export function PriceFields({ form, pairs }: { form: PublishPriceForm; pairs: PricePair[] }) {
-  const { draft, setDraft, pair } = form;
-  const { sendCurrency, receiveCurrency } = pair.corridor;
-  const pairItems = Object.fromEntries(pairs.map((candidate) => [candidate.key, pairLabel(candidate)]));
+export function PriceFields({ form }: { form: PriceForm }) {
+  const { draft, setDraft } = form;
+  const { sendCurrency, receiveCurrency } = form.route.corridor;
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label id="price-route">Route</Label>
-        <Select value={draft.pairKey} items={pairItems} onValueChange={(next) => next && form.selectPair(next)}>
-          <SelectTrigger aria-labelledby="price-route" className="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {pairs.map((candidate) => <SelectItem key={candidate.key} value={candidate.key}>{pairLabel(candidate)}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="price-customer">Customer rate</Label>

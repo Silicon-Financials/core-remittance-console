@@ -1,17 +1,20 @@
 import { formatBps, formatRate } from "@/features/pricing/pricing.labels";
 import { formatDay, formatTime } from "@/lib/date";
 import { formatMinor } from "@/lib/money";
-import type { PublishPriceForm } from "./use-publish-price";
+import type { PriceForm } from "./use-price-form";
 
-/** What customers would be quoted under the draft, and what it replaces. */
-export function PublishPreview({ form }: { form: PublishPriceForm }) {
-  const { pair, offer, margin, samples, problems, startsAt, draft } = form;
-  const { sendCurrency, receiveCurrency } = pair.corridor;
-  const startsLater = draft.startMode === "LATER" && startsAt !== null;
-  const offered = offer.state === "OFFERED" ? offer.current : null;
+/** What customers would be quoted under the draft, and what it replaces. Worked out in the browser, so it is only a preview. */
+export function PublishPreview({ form }: { form: PriceForm }) {
+  const { route, margin, samples, problems, startsLater, startsAt } = form;
+  const { sendCurrency, receiveCurrency } = route.corridor;
+  const current = route.currentPrice;
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
+      <div className="leading-tight">
+        <h3 className="text-sm font-medium">Preview</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Worked out here from what you’ve typed. Nothing is saved until you publish.</p>
+      </div>
       <div className="rounded-xl border px-4 py-4">
         <p className="text-xs text-muted-foreground">Margin against the reference</p>
         <p className="mt-1.5 text-2xl font-medium tabular-nums">{margin === null ? "—" : formatBps(margin)}</p>
@@ -22,7 +25,7 @@ export function PublishPreview({ form }: { form: PublishPriceForm }) {
 
       {samples.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium">Customers would be quoted</h3>
+          <h4 className="text-[13px] font-medium">Customers would be quoted</h4>
           <div className="rounded-xl border text-[13px] tabular-nums">
             <div className="grid grid-cols-3 gap-3 border-b px-4 py-2 text-xs text-muted-foreground">
               <span>Sends</span><span className="text-end">Fee</span><span className="text-end">Recipient gets</span>
@@ -40,14 +43,15 @@ export function PublishPreview({ form }: { form: PublishPriceForm }) {
       )}
 
       <div className="rounded-xl bg-muted/50 px-4 py-3 text-[13px] leading-relaxed">
-        {!startsLater && offered && <>Replaces {formatRate(offered.customerRate)} {receiveCurrency} as soon as it’s published.</>}
-        {!startsLater && !offered && <>Customers can be quoted this route as soon as it’s published.</>}
+        {!startsLater && current && <>Replaces {formatRate(current.customerRate)} {receiveCurrency} as soon as it’s published.</>}
+        {!startsLater && !current && <>Becomes this route’s price as soon as it’s published.</>}
         {startsLater && startsAt !== null && (
           <>
             Starts {formatDay(new Date(startsAt).toISOString())}, {formatTime(new Date(startsAt).toISOString())} UTC.
-            {offered && <> Until then customers keep getting {formatRate(offered.customerRate)} {receiveCurrency}.</>}
+            {current && <> Until then customers keep getting {formatRate(current.customerRate)} {receiveCurrency}.</>}
           </>
         )}
+        {!route.enabled && <span className="mt-1 block">This route is off, so customers aren’t quoted on it until it’s turned on.</span>}
         <span className="mt-1 block text-xs text-muted-foreground">A published price can’t be edited, only withdrawn. To change it, publish another.</span>
       </div>
 
