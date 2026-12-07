@@ -1,19 +1,7 @@
 import type { TenantRole } from "@/components/app-shell/shell.types";
-import type { Corridor } from "@/features/corridor/corridor.types";
-import type { CurrencyCap, CurrencyLimit } from "./currency-limit.types";
 
 // Mirrors the API: finance reads the caps; only admins set them.
 export const canEditLimits = (role: TenantRole) => role === "ADMIN";
-
-/** Every currency a corridor sends in, plus any capped currency no corridor uses any more. */
-export const capsByCurrency = (corridors: Corridor[], limits: CurrencyLimit[]): CurrencyCap[] => {
-  const currencies = [...new Set([...corridors.map((corridor) => corridor.sendCurrency), ...limits.map((limit) => limit.sendCurrency)])];
-  return currencies.sort().map((currency) => ({
-    currency,
-    limit: limits.find((limit) => limit.sendCurrency === currency) ?? null,
-    corridors: corridors.filter((corridor) => corridor.sendCurrency === currency),
-  }));
-};
 
 /** Same checks as the API's setCurrencyLimitSchema; null when the pair is valid. */
 export const limitProblem = (max24hMinor: bigint | null, max30dMinor: bigint | null): string | null => {
@@ -24,5 +12,7 @@ export const limitProblem = (max24hMinor: bigint | null, max30dMinor: bigint | n
 };
 
 // Quoting refuses any amount above the 24-hour cap, so a larger corridor maximum can never be reached.
-export const corridorsAboveCap = (corridors: Corridor[], max24hMinor: bigint): Corridor[] =>
-  corridors.filter((corridor) => BigInt(corridor.maxSendMinor) > max24hMinor);
+export const isCapBelowLargestTransfer = (max24hMinor: bigint, largestMaxSendMinor: string | null): boolean => {
+  if (largestMaxSendMinor === null) return false;
+  return BigInt(largestMaxSendMinor) > max24hMinor;
+};

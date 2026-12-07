@@ -1,9 +1,7 @@
 import { ChevronRightIcon } from "lucide-react";
 
-import { CountryFlag } from "@/components/corridor/country-flag";
-import { COUNTRY_NAME } from "@/features/customer/customer.labels";
-import { CURRENCY_NAME } from "@/features/currency-limit/currency-limit.labels";
-import { corridorsAboveCap } from "@/features/currency-limit/currency-limit.rules";
+import { CAP_BELOW_TRANSFER_WARNING, currencyName } from "@/features/currency-limit/currency-limit.labels";
+import { isCapBelowLargestTransfer } from "@/features/currency-limit/currency-limit.rules";
 import type { CurrencyCap } from "@/features/currency-limit/currency-limit.types";
 import { formatMinor } from "@/lib/money";
 
@@ -16,42 +14,34 @@ interface LimitRowProps {
 const ROW_CLASS = "grid min-h-[72px] w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-3 text-start @2xl/limits:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_6rem]";
 
 export function LimitRow({ cap, onOpen }: LimitRowProps) {
-  const { currency, limit, corridors } = cap;
-  const blocked = limit ? corridorsAboveCap(corridors, BigInt(limit.max24hMinor)) : [];
-  const usedBy = corridors.map((corridor) => COUNTRY_NAME[corridor.originCountry] ?? corridor.originCountry).join(", ");
+  const { sendCurrency, limit, corridorCount, largestMaxSendMinor } = cap;
+  const isBelowLargestTransfer = limit !== null && isCapBelowLargestTransfer(BigInt(limit.max24hMinor), largestMaxSendMinor);
+
+  let usedBy = "No corridor sends in it";
+  if (corridorCount === 1) usedBy = "Sent by 1 corridor";
+  if (corridorCount > 1) usedBy = `Sent by ${corridorCount} corridors`;
 
   const content = (
     <>
       <span className="flex min-w-0 items-center gap-3">
-        <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-muted font-mono text-xs font-medium">{currency}</span>
+        <span className="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-muted font-mono text-xs font-medium">{sendCurrency}</span>
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-medium">{CURRENCY_NAME[currency] ?? currency}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-            {corridors.length > 0 && (
-              <span className="flex -space-x-1">
-                {corridors.map((corridor) => <CountryFlag key={corridor.id} country={corridor.originCountry} className="size-3.5 ring-2 ring-card" />)}
-              </span>
-            )}
-            <span className="truncate">{corridors.length > 0 ? usedBy : "No corridor sends in it"}</span>
-          </span>
+          <span className="block truncate text-sm font-medium">{currencyName(sendCurrency)}</span>
+          <span className="mt-1 block truncate text-xs text-muted-foreground">{usedBy}</span>
           {limit && (
             <span className="mt-1 block text-xs text-muted-foreground tabular-nums @2xl/limits:hidden">
-              {formatMinor(limit.max24hMinor, currency)} a day · {formatMinor(limit.max30dMinor, currency)} over 30 days
+              {formatMinor(limit.max24hMinor, sendCurrency)} a day · {formatMinor(limit.max30dMinor, sendCurrency)} over 30 days
             </span>
           )}
-          {blocked.length > 0 && (
-            <span className="mt-1 block text-xs text-warning-foreground">
-              Lower than the largest transfer {blocked.map((corridor) => COUNTRY_NAME[corridor.originCountry] ?? corridor.originCountry).join(", ")} allows
-            </span>
-          )}
+          {isBelowLargestTransfer && <span className="mt-1 block text-xs text-warning-foreground">{CAP_BELOW_TRANSFER_WARNING}</span>}
         </span>
       </span>
       <span className="hidden text-[13px] leading-tight tabular-nums @2xl/limits:block">
-        {limit ? formatMinor(limit.max24hMinor, currency) : "—"}
+        {limit ? formatMinor(limit.max24hMinor, sendCurrency) : "—"}
         <span className="mt-1 block text-xs text-muted-foreground">Rolling 24 hours</span>
       </span>
       <span className="hidden text-[13px] leading-tight tabular-nums @2xl/limits:block">
-        {limit ? formatMinor(limit.max30dMinor, currency) : "—"}
+        {limit ? formatMinor(limit.max30dMinor, sendCurrency) : "—"}
         <span className="mt-1 block text-xs text-muted-foreground">Rolling 30 days</span>
       </span>
       <span className="flex items-center justify-end gap-2">
