@@ -1,7 +1,7 @@
 import { PanelEmpty } from "@/components/panel-empty";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { KYC_STATUS } from "@/features/customer/customer.labels";
+import { customerName, KYC_STATUS } from "@/features/customer/customer.labels";
 import type { CustomerRow } from "@/features/customer/customer.types";
 import { formatDay } from "@/lib/date";
 import { initialsOf } from "@/lib/initials";
@@ -20,23 +20,20 @@ export function CustomerTable({ rows, onOpen }: CustomerTableProps) {
         <TableRow className="bg-muted/30 hover:bg-muted/30">
           <TableHead className={HEAD}>Customer</TableHead>
           <TableHead className={HEAD}>KYC</TableHead>
-          <TableHead className={`${HEAD} text-right`}>Transfers</TableHead>
-          <TableHead className={`${HEAD} text-right`}>Beneficiaries</TableHead>
-          <TableHead className={HEAD}>Last transfer</TableHead>
           <TableHead className={HEAD}>Joined</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.length === 0 && (
           <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={6}><PanelEmpty title="No customers match" detail="Try another KYC status or search." /></TableCell>
+            <TableCell colSpan={3}><PanelEmpty title="No customers match" detail="Try another search or filter." /></TableCell>
           </TableRow>
         )}
         {rows.map((row) => (
           <TableRow key={row.id} className="relative">
             <TableCell className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <Avatar><AvatarFallback className="text-xs font-medium">{initialsOf(row.legalName)}</AvatarFallback></Avatar>
+                <Avatar><AvatarFallback className="text-xs font-medium">{initialsOf(customerName(row))}</AvatarFallback></Avatar>
                 <div className="leading-tight">
                   <p className="flex items-center gap-2">
                     {/* Stretched over the row, so the whole row opens the record. */}
@@ -45,7 +42,7 @@ export function CustomerTable({ rows, onOpen }: CustomerTableProps) {
                       onClick={() => onOpen(row)}
                       className="font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                     >
-                      {row.legalName}
+                      {customerName(row)}
                     </button>
                     {row.status === "SUSPENDED" && (
                       <span className="rounded-md bg-critical px-1.5 text-[11px] leading-5 text-critical-foreground">Suspended</span>
@@ -61,9 +58,6 @@ export function CustomerTable({ rows, onOpen }: CustomerTableProps) {
                 {KYC_STATUS[row.kycStatus].label}
               </span>
             </TableCell>
-            <TableCell className="px-4 text-right tabular-nums">{row.transferCount}</TableCell>
-            <TableCell className="px-4 text-right tabular-nums">{row.beneficiaryCount}</TableCell>
-            <TableCell className="px-4 text-muted-foreground tabular-nums">{row.lastTransferAt ? formatDay(row.lastTransferAt) : "Never"}</TableCell>
             <TableCell className="px-4 text-muted-foreground tabular-nums">{formatDay(row.createdAt)}</TableCell>
           </TableRow>
         ))}

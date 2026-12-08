@@ -23,3 +23,8 @@ export const COUNTRY_NAME: Record<string, string> = {
   DE: "Germany",
   ES: "Spain",
 };
+
+/** The legal name once the customer has given it, else the name they signed up with. */
+export const customerName = (row: { legalName: string | null; accountName: string }) => row.legalName ?? row.accountName;
+
+export const NOT_PROVIDED = "Not provided";

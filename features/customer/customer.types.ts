@@ -1,34 +1,46 @@
-import type { PayoutMethod, TransferStatus } from "@/features/transfer/transfer.types";
+import type { PayoutMethod } from "@/features/transfer/transfer.types";
 
 export type CustomerStatus = "ACTIVE" | "SUSPENDED";
 export type KycStatus = "NOT_STARTED" | "PENDING_REVIEW" | "CHANGES_REQUESTED" | "APPROVED" | "REJECTED";
 
+interface PageInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+}
+
+/** A list row. Profile fields stay null until the customer fills them in the app. */
 export interface CustomerRow {
   id: string;
-  legalName: string;
+  legalName: string | null;
+  /** The name they signed up with; shown when there is no legal name yet. */
+  accountName: string;
   email: string;
-  phone: string;
-  nationality: string;
-  dateOfBirth: string;
-  address: string;
+  phone: string | null;
+  nationality: string | null;
+  /** YYYY-MM-DD. */
+  dateOfBirth: string | null;
   status: CustomerStatus;
   kycStatus: KycStatus;
   createdAt: string;
-  transferCount: number;
-  lastTransferAt: string | null;
-  beneficiaryCount: number;
 }
 
-export interface CustomerTransfer {
-  id: string;
-  reference: string;
-  status: TransferStatus;
-  createdAt: string;
-  receiveAmountMinor: string;
-  receiveCurrency: string;
-  beneficiaryName: string;
+export interface CustomersPage {
+  data: CustomerRow[];
+  pagination: PageInfo;
 }
 
+export interface CustomersParams {
+  page: number;
+  limit: number;
+  search: string;
+  kycStatus: KycStatus | null;
+  status: CustomerStatus | null;
+}
+
+/** Active beneficiaries only; the API leaves out archived ones. */
 export interface CustomerBeneficiary {
   id: string;
   fullName: string;
@@ -36,18 +48,10 @@ export interface CustomerBeneficiary {
   payoutMethod: PayoutMethod;
   provider: string | null;
   destinationLast4: string | null;
-  isArchived: boolean;
+  createdAt: string;
 }
 
-export interface CustomerSummary {
-  total: number;
-  newThisMonth: number;
-  /** Sign-ups per day, oldest first. */
-  dailySignups: number[];
-  approvalRate: number;
-  activeSenders: number;
-  /** Customers who sent in each of the last 12 weeks, oldest first. */
-  weeklySenders: number[];
-  byKyc: Record<KycStatus, number>;
-  byNationality: { country: string; count: number }[];
+export interface CustomerBeneficiariesPage {
+  data: CustomerBeneficiary[];
+  pagination: PageInfo;
 }
