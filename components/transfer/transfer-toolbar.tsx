@@ -25,7 +25,7 @@ interface TransferToolbarProps {
 export function TransferToolbar({ search, status, period, onSearchChange, onStatusChange, onPeriodChange }: TransferToolbarProps) {
   return (
     <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
-      <SearchInput label="Reference or name" value={search} onChange={onSearchChange} />
+      <SearchInput label="Reference" value={search} onChange={onSearchChange} />
       <Select value={period} items={PERIODS} onValueChange={(next) => onPeriodChange(next ?? "any")}>
         <SelectTrigger size="sm" aria-label="Date range" className="shrink-0 text-[13px]">
           <CalendarIcon className="text-muted-foreground" />

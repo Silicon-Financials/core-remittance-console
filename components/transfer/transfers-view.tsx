@@ -4,20 +4,22 @@ import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { TransfersIcon } from "@/components/icons/operations-icons";
+import { ListStatus } from "@/components/list-status";
 import { PageHeader } from "@/components/page-header";
-import { Pager } from "@/components/pager";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SAMPLE_NOW, SAMPLE_TRANSFER_ROWS } from "@/features/transfer/transfer.sample";
 import { TRANSFER_ACTIONS, type TransferAction } from "@/features/transfer/transfer.actions";
+import { useTransferAction, useTransfers } from "@/features/transfer/transfer.hooks";
 import type { TransferRow, TransferStatus } from "@/features/transfer/transfer.types";
+import { useDebounce } from "@/hooks/use-debounce";
 import { formatMinor } from "@/lib/money";
-import { matchesSearch } from "@/lib/search";
-import { toast } from "@/lib/toast";
 import { TransferDialog } from "./transfer-dialog";
 import { TransferTable } from "./transfer-table";
 import { TransferToolbar, type TransferPeriod } from "./transfer-toolbar";
 
-const DAY = 86_400_000;
+const PAGE_SIZE = 20;
+const SEARCH_DELAY_MS = 300;
+const DAY_MS = 86_400_000;
 
 function TransferSummary({ row }: { row: TransferRow }) {
   return (
@@ -32,38 +34,21 @@ export function TransfersView() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<TransferStatus | null>(null);
   const [period, setPeriod] = useState<TransferPeriod>("any");
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  // Fixed when the period is picked: computing it per render would change the query key every time.
+  const [from, setFrom] = useState<string | null>(null);
   const [opened, setOpened] = useState<TransferRow | null>(null);
   const [isOpen, setOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<TransferAction | null>(null);
+  const runAction = useTransferAction();
 
-  const from = period === "any" ? 0 : SAMPLE_NOW - Number(period) * DAY;
-  const matches = SAMPLE_TRANSFER_ROWS.filter((row) => {
-    if (status !== null && row.status !== status) return false;
-    if (!matchesSearch(search, [row.reference, row.customer.legalName, row.beneficiaryName])) return false;
-    return Date.parse(row.createdAt) >= from;
-  });
-  const rows = matches.slice((page - 1) * limit, page * limit);
-
-  const changeSearch = (next: string) => {
-    setSearch(next);
-    setPage(1);
-  };
-
-  const changeStatus = (next: TransferStatus | null) => {
-    setStatus(next);
-    setPage(1);
-  };
+  const reference = useDebounce(search.trim(), SEARCH_DELAY_MS);
+  const transfers = useTransfers({ status, from, reference, customerId: null }, PAGE_SIZE);
+  const rows = transfers.data?.pages.flatMap((page) => page.data) ?? [];
 
   const changePeriod = (next: TransferPeriod) => {
     setPeriod(next);
-    setPage(1);
-  };
-
-  const changeLimit = (next: number) => {
-    setLimit(next);
-    setPage(1);
+    if (next === "any") setFrom(null);
+    else setFrom(new Date(Date.now() - Number(next) * DAY_MS).toISOString());
   };
 
   const openTransfer = (row: TransferRow) => {
@@ -77,8 +62,8 @@ export function TransfersView() {
     setPendingAction(action);
   };
 
-  const finishAction = () => {
-    toast("Sample data: nothing was sent");
+  const confirmAction = (reason: string | null) => {
+    if (opened && pendingAction && reason) runAction.mutate({ transferId: opened.id, action: pendingAction, reason });
     setPendingAction(null);
   };
 
@@ -86,17 +71,22 @@ export function TransfersView() {
     <div className="flex flex-col gap-4">
       <PageHeader title="Transfers" description="Every transfer in this bureau, newest first." />
       <div className="flex flex-col gap-2">
-        <TransferToolbar
-          search={search}
-          status={status}
-          period={period}
-          onSearchChange={changeSearch}
-          onStatusChange={changeStatus}
-          onPeriodChange={changePeriod}
-        />
+        <TransferToolbar search={search} status={status} period={period} onSearchChange={setSearch} onStatusChange={setStatus} onPeriodChange={changePeriod} />
         <Card className="gap-0 py-0">
-          <TransferTable rows={rows} onOpen={openTransfer} />
-          <Pager page={page} limit={limit} total={matches.length} onPageChange={setPage} onLimitChange={changeLimit} />
+          <ListStatus isPending={transfers.isPending} isError={transfers.isError} what="your transfers" onRetry={() => transfers.refetch()} />
+          {transfers.data && (
+            // Dimmed while a new filter replaces the rows still showing.
+            <div className={transfers.isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"}>
+              <TransferTable rows={rows} onOpen={openTransfer} />
+              {transfers.hasNextPage && (
+                <div className="flex justify-center border-t py-2">
+                  <Button variant="ghost" size="sm" disabled={transfers.isFetchingNextPage} onClick={() => transfers.fetchNextPage()}>
+                    {transfers.isFetchingNextPage ? "Loading…" : "Load more"}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </Card>
       </div>
       {/* `opened` outlives `isOpen`, so the content stays put while the dialog animates out. */}
@@ -106,7 +96,7 @@ export function TransfersView() {
           {...TRANSFER_ACTIONS[pendingAction]}
           icon={TransfersIcon}
           summary={<TransferSummary row={opened} />}
-          onConfirm={finishAction}
+          onConfirm={confirmAction}
           onClose={() => setPendingAction(null)}
         />
       )}

@@ -6,6 +6,13 @@ export type PayoutMethod = "BANK_ACCOUNT" | "MOBILE_WALLET" | "CASH_PICKUP";
 export type OperationKind = "COLLECTION" | "PAYOUT";
 export type OperationStatus = "CREATED" | "UNKNOWN" | "SUBMITTED" | "SUCCEEDED" | "FAILED";
 
+/** legalName stays null until the customer fills their profile; accountName is the name they signed up with. */
+export interface TransferCustomer {
+  id: string;
+  legalName: string | null;
+  accountName: string;
+}
+
 export interface TransferRow {
   id: string;
   reference: string;
@@ -16,7 +23,21 @@ export interface TransferRow {
   sendAmountMinor: string;
   receiveAmountMinor: string;
   beneficiaryName: string;
-  customer: { id: string; legalName: string };
+  customer: TransferCustomer;
+}
+
+export interface TransfersPage {
+  data: TransferRow[];
+  pagination: { limit: number; nextCursor: string | null; hasNextPage: boolean };
+}
+
+export interface TransfersParams {
+  status: TransferStatus | null;
+  /** ISO time; inclusive. */
+  from: string | null;
+  /** An exact reference; the API matches nothing on a partial one. */
+  reference: string;
+  customerId: string | null;
 }
 
 export interface TransferEvent {
@@ -37,12 +58,13 @@ export interface TransferOperation {
   settlement: { outstandingMinor: string; currency: string; dueOn: string } | null;
 }
 
+/** The fields the dialog reads; the API also sends journals, open cases and cash pickups. */
 export interface TransferDetail {
   id: string;
   reference: string;
   status: TransferStatus;
   createdAt: string;
-  customer: { id: string; legalName: string };
+  customer: TransferCustomer;
   quote: {
     fundingMethod: FundingMethod;
     payoutMethod: PayoutMethod;

@@ -1,6 +1,7 @@
 import { PanelEmpty } from "@/components/panel-empty";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { customerName } from "@/features/customer/customer.labels";
 import type { TransferRow } from "@/features/transfer/transfer.types";
 import { formatDay, formatTime } from "@/lib/date";
 import { initialsOf } from "@/lib/initials";
@@ -39,7 +40,7 @@ export function TransferTable({ rows, onOpen }: TransferTableProps) {
         {rows.length === 0 && (
           <TableRow className="hover:bg-transparent">
             <TableCell colSpan={6}>
-              <PanelEmpty title="No transfers match" detail="Try another status or a wider date range." />
+              <PanelEmpty title="No transfers match" detail="Try another status, a wider date range, or the full 12-character reference." />
             </TableCell>
           </TableRow>
         )}
@@ -49,7 +50,7 @@ export function TransferTable({ rows, onOpen }: TransferTableProps) {
               <div className="flex items-center gap-3">
                 <Avatar>
                   <AvatarFallback className="text-xs font-medium">
-                    {initialsOf(row.customer.legalName)}
+                    {initialsOf(customerName(row.customer))}
                   </AvatarFallback>
                 </Avatar>
                 <div className="leading-tight">
@@ -59,7 +60,7 @@ export function TransferTable({ rows, onOpen }: TransferTableProps) {
                     onClick={() => onOpen(row)}
                     className="font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                   >
-                    {row.customer.legalName}
+                    {customerName(row.customer)}
                   </button>
                   <p className="mt-0.5 text-xs text-muted-foreground">to {row.beneficiaryName}</p>
                 </div>

@@ -1,11 +1,13 @@
 "use client";
 
+import { ListStatus } from "@/components/list-status";
 import { RecordDialog } from "@/components/record-dialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { canCancelTransfer, canRetryPayout } from "@/features/transfer/transfer.rules";
-import { sampleTransferDetail } from "@/features/transfer/transfer.sample";
+import { customerName } from "@/features/customer/customer.labels";
 import type { TransferAction } from "@/features/transfer/transfer.actions";
+import { useTransfer } from "@/features/transfer/transfer.hooks";
+import { canCancelTransfer, canRetryPayout } from "@/features/transfer/transfer.rules";
 import type { TransferRow } from "@/features/transfer/transfer.types";
 import { useBureau } from "@/features/workspace/workspace.hooks";
 import { TransferFacts } from "./transfer-facts";
@@ -19,34 +21,42 @@ interface TransferDialogProps {
   onAction: (action: TransferAction) => void;
 }
 
+// The title comes from the list row, so it shows at once; everything else waits for the detail.
 export function TransferDialog({ row, isOpen, onOpenChange, onAction }: TransferDialogProps) {
-  const transfer = sampleTransferDetail(row);
-  const { beneficiary, customer } = transfer;
   const { role } = useBureau();
-  const canCancel = canCancelTransfer(transfer, role);
-  const canRetry = canRetryPayout(transfer, role);
+  const detail = useTransfer(row.id, isOpen);
+  const transfer = detail.data;
 
   let footer = null;
-  if (canCancel) footer = <Button variant="destructive" onClick={() => onAction("cancel")}>Cancel transfer</Button>;
-  if (canRetry) footer = <Button onClick={() => onAction("retry")}>Retry payout</Button>;
+  if (transfer && canCancelTransfer(transfer, role)) {
+    footer = <Button variant="destructive" onClick={() => onAction("cancel")}>Cancel transfer</Button>;
+  }
+  if (transfer && canRetryPayout(transfer, role)) {
+    footer = <Button onClick={() => onAction("retry")}>Retry payout</Button>;
+  }
 
   return (
     <RecordDialog
-      title={`${customer.legalName} to ${beneficiary.fullName}`}
-      copy={{ label: "Reference", value: transfer.reference }}
+      title={`${customerName(row.customer)} to ${row.beneficiaryName}`}
+      copy={{ label: "Reference", value: row.reference }}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       footer={footer}
     >
-      <div className="px-5 pb-5"><TransferFacts transfer={transfer} /></div>
-      <Tabs defaultValue="timeline" className="gap-0">
-        <TabsList variant="line" className="h-11! w-full justify-start border-y px-4">
-          <TabsTrigger value="timeline" className="flex-none px-2">Timeline</TabsTrigger>
-          <TabsTrigger value="operations" className="flex-none px-2">Partner operations</TabsTrigger>
-        </TabsList>
-        <TabsContent value="timeline" className="px-5 py-4"><TransferTimeline events={transfer.timeline} /></TabsContent>
-        <TabsContent value="operations" className="px-5 py-4"><TransferOperations operations={transfer.operations} /></TabsContent>
-      </Tabs>
+      {!transfer && <ListStatus isPending={detail.isPending} isError={detail.isError} what="this transfer" onRetry={() => detail.refetch()} />}
+      {transfer && (
+        <>
+          <div className="px-5 pb-5"><TransferFacts transfer={transfer} /></div>
+          <Tabs defaultValue="timeline" className="gap-0">
+            <TabsList variant="line" className="h-11! w-full justify-start border-y px-4">
+              <TabsTrigger value="timeline" className="flex-none px-2">Timeline</TabsTrigger>
+              <TabsTrigger value="operations" className="flex-none px-2">Partner operations</TabsTrigger>
+            </TabsList>
+            <TabsContent value="timeline" className="px-5 py-4"><TransferTimeline events={transfer.timeline} /></TabsContent>
+            <TabsContent value="operations" className="px-5 py-4"><TransferOperations operations={transfer.operations} /></TabsContent>
+          </Tabs>
+        </>
+      )}
     </RecordDialog>
   );
 }
