@@ -1,24 +1,23 @@
 import type { TenantRole } from "@/components/app-shell/shell.types";
-import type { DocumentType, KycFile } from "./kyc.types";
-
-const HOUR = 3_600_000;
-// Submissions waiting longer than this are flagged in the queue.
-export const REVIEW_TARGET_HOURS = 24;
-
-export const isOverdue = (submittedAt: string, now: number) => now - Date.parse(submittedAt) > REVIEW_TARGET_HOURS * HOUR;
+import type { KycStatus } from "@/features/customer/customer.types";
 
 // Mirrors the API: admins may read the file, only compliance decides, and only while it is in review.
-export const canDecideKyc = (file: KycFile, role: TenantRole) => role === "COMPLIANCE" && file.status === "PENDING_REVIEW";
+export const canDecideKyc = (status: KycStatus, role: TenantRole) => role === "COMPLIANCE" && status === "PENDING_REVIEW";
 
-const ID_DOCUMENTS: DocumentType[] = ["NATIONAL_ID", "PASSPORT", "DRIVERS_LICENCE"];
+// Each row is met when none of its keys is in the API's missing list. The keys are the API's, verbatim.
+const CHECKLIST = [
+  { label: "Legal name, date of birth and nationality", missingKeys: ["legalName", "dateOfBirth", "nationality"] },
+  { label: "Photo ID", missingKeys: ["NATIONAL_ID, PASSPORT or DRIVERS_LICENCE"] },
+  { label: "Selfie", missingKeys: ["SELFIE"] },
+  { label: "TIN number or certificate", missingKeys: ["tinNumber or TIN_CERTIFICATE"] },
+];
 
-/** Same checks as the API's missingRequirements(): one ID, a selfie, a TIN by number or certificate. */
-export const kycRequirements = (file: KycFile) => {
-  const types = file.documents.map((document) => document.type);
-  return [
-    { label: "Legal name, date of birth and nationality", isMet: file.legalName !== "" && file.dateOfBirth !== "" && file.nationality !== "" },
-    { label: "Photo ID", isMet: types.some((type) => ID_DOCUMENTS.includes(type)) },
-    { label: "Selfie", isMet: types.includes("SELFIE") },
-    { label: "TIN number or certificate", isMet: file.tinNumber !== null || types.includes("TIN_CERTIFICATE") },
-  ];
+/** The checklist rows, from the API's missing list. A key this list doesn't know still shows, as unmet. */
+export const kycRequirements = (missing: string[]) => {
+  const rows = CHECKLIST.map((item) => ({ label: item.label, isMet: !item.missingKeys.some((key) => missing.includes(key)) }));
+  const knownKeys = CHECKLIST.flatMap((item) => item.missingKeys);
+  for (const key of missing) {
+    if (!knownKeys.includes(key)) rows.push({ label: key, isMet: false });
+  }
+  return rows;
 };

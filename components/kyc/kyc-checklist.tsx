@@ -1,10 +1,10 @@
 import { CheckIcon, XIcon } from "lucide-react";
 
 import { kycRequirements } from "@/features/kyc/kyc.rules";
-import type { KycFile } from "@/features/kyc/kyc.types";
 
-export function KycChecklist({ file }: { file: KycFile }) {
-  const requirements = kycRequirements(file);
+/** Built from the API's missing list, so it can never disagree with what the customer was allowed to submit. */
+export function KycChecklist({ missing }: { missing: string[] }) {
+  const requirements = kycRequirements(missing);
   const metCount = requirements.filter((requirement) => requirement.isMet).length;
 
   return (

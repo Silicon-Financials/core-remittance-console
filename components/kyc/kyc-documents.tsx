@@ -6,8 +6,8 @@ import { CertificateIcon, IdCardIcon, SelfieIcon } from "@/components/icons/deta
 import type { IconComponent } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { DOCUMENT_TYPE } from "@/features/kyc/kyc.labels";
+import { useDocumentLink } from "@/features/kyc/kyc.hooks";
 import type { DocumentType, KycDocument } from "@/features/kyc/kyc.types";
-import { toast } from "@/lib/toast";
 
 const DOCUMENT_ICON: Record<DocumentType, IconComponent> = {
   NATIONAL_ID: IdCardIcon,
@@ -19,9 +19,27 @@ const DOCUMENT_ICON: Record<DocumentType, IconComponent> = {
 
 const formatSize = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
 
-export function KycDocuments({ documents }: { documents: KycDocument[] }) {
+export function KycDocuments({ customerId, documents }: { customerId: string; documents: KycDocument[] }) {
+  const documentLink = useDocumentLink();
+
+  // The tab opens on the click itself, or the browser blocks it as a popup; the link arrives after.
   // Opening a document is audited by the API before the signed link exists.
-  const openDocument = () => toast("Sample data: no document to open");
+  const openDocument = (documentId: string) => {
+    const tab = window.open("about:blank", "_blank");
+    documentLink.mutate(
+      { customerId, documentId },
+      {
+        onSuccess: ({ url }) => {
+          if (!tab) return;
+          tab.opener = null;
+          tab.location.replace(url);
+        },
+        onError: () => tab?.close(),
+        // The link leaves the mutation's state as soon as it is used.
+        onSettled: () => documentLink.reset(),
+      },
+    );
+  };
 
   return (
     <section>
@@ -46,7 +64,7 @@ export function KycDocuments({ documents }: { documents: KycDocument[] }) {
                     {document.contentType === "application/pdf" ? "PDF" : "Image"} · {formatSize(document.sizeBytes)}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon-sm" aria-label={`View ${DOCUMENT_TYPE[document.type]}`} onClick={openDocument}>
+                <Button variant="ghost" size="icon-sm" aria-label={`View ${DOCUMENT_TYPE[document.type]}`} disabled={documentLink.isPending} onClick={() => openDocument(document.id)}>
                   <EyeIcon />
                 </Button>
               </div>
