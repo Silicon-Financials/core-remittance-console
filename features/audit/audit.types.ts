@@ -9,9 +9,10 @@ export interface AuditEvent {
   occurredAt: string;
   actorType: AuditActorType;
   actorUserId: string | null;
-  /** Sample-only until the API returns the actor's name; see the wiring notes. */
+  /** Null for automatic and command-line events, or a person whose account is gone. */
   actorName: string | null;
-  /** The bureau affected; null for platform-wide records. Sample-only name, the API returns tenantId. */
+  tenantId: string | null;
+  /** The bureau affected; null for platform-wide records. */
   tenantName: string | null;
   action: string;
   resourceType: string;
@@ -21,4 +22,18 @@ export interface AuditEvent {
   requestId: string | null;
   ipAddress: string | null;
   userAgent: string | null;
+}
+
+export interface AuditFilters {
+  /** Part of a person's name. */
+  actor: string;
+  /** Platform feed only. */
+  bureau: string;
+  /** Null for no action filter; an empty list matches nothing. */
+  actions: string[] | null;
+}
+
+export interface AuditPage {
+  data: AuditEvent[];
+  pagination: { nextCursor: string | null; hasNextPage: boolean };
 }

@@ -12,24 +12,28 @@ import { describeUserAgent } from "@/lib/user-agent";
 
 interface AuditDialogProps {
   event: AuditEvent;
+  /** Platform staff also see the event's own ID, request ID and raw user agent; a bureau sees the affected record only. */
+  showDiagnostics: boolean;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
 /** One event: who did what and when, the reason they gave, what changed, and the request it came from. */
-export function AuditDialog({ event, isOpen, onOpenChange }: AuditDialogProps) {
+export function AuditDialog({ event, showDiagnostics, isOpen, onOpenChange }: AuditDialogProps) {
   const action = describeEvent(event);
   const fields = changedFields(event);
   const client = event.userAgent ? describeUserAgent(event.userAgent) : null;
-  const technical = [
-    { label: "Event ID", value: event.id },
-    { label: "Record", value: `${event.resourceType} · ${event.resourceId}` },
-    { label: "Request ID", value: event.requestId },
-    { label: "User agent", value: event.userAgent },
-  ];
+  const technical = [{ label: "Record", value: `${event.resourceType} · ${event.resourceId}` }];
+  if (showDiagnostics) {
+    technical.unshift({ label: "Event ID", value: event.id });
+    technical.push({ label: "Request ID", value: event.requestId ?? "—" });
+    technical.push({ label: "User agent", value: event.userAgent ?? "—" });
+  }
+  let copy: { label: string; value: string } | undefined = undefined;
+  if (showDiagnostics) copy = { label: "Event ID", value: event.id };
 
   return (
-    <RecordDialog title={action.label} copy={{ label: "Event ID", value: event.id }} isOpen={isOpen} onOpenChange={onOpenChange}>
+    <RecordDialog title={action.label} copy={copy} isOpen={isOpen} onOpenChange={onOpenChange}>
       <div className="flex flex-col gap-6 px-5 pt-3 pb-2">
         <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13px]">
           <dt className="text-muted-foreground">Who</dt>
@@ -87,7 +91,7 @@ export function AuditDialog({ event, isOpen, onOpenChange }: AuditDialogProps) {
               {technical.map((row) => (
                 <div key={row.label} className="contents">
                   <dt className="text-muted-foreground">{row.label}</dt>
-                  <dd className="font-mono break-all">{row.value ?? "—"}</dd>
+                  <dd className="font-mono break-all">{row.value}</dd>
                 </div>
               ))}
             </dl>

@@ -1,56 +1,47 @@
 "use client";
 
-import { useState } from "react";
 import { ShieldAlertIcon } from "lucide-react";
+import { useState } from "react";
 
 import { FilterChips } from "@/components/filter-chips";
+import { ListStatus } from "@/components/list-status";
+import { LoadMore } from "@/components/load-more";
 import { PageHeader } from "@/components/page-header";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useAuditEvents } from "@/features/audit/audit.hooks";
 import { AUDIT_AREA } from "@/features/audit/audit.labels";
-import { actorLabel, describeEvent } from "@/features/audit/audit.rules";
+import { actionsMatching } from "@/features/audit/audit.rules";
 import type { AuditArea, AuditEvent } from "@/features/audit/audit.types";
 import { AuditDialog } from "./audit-dialog";
 import { AuditTable } from "./audit-table";
 
-// The API pages by cursor, newest first, so the log grows with "Show older" rather than numbered pages.
-const PAGE_SIZE = 15;
-const AREA_KEYS = Object.keys(AUDIT_AREA) as AuditArea[];
+const SEARCH_DELAY_MS = 300;
 
 interface AuditViewProps {
   description: string;
-  events: AuditEvent[];
-  /** The platform feed spans every bureau, so it names the bureau on each row. */
-  showBureau?: boolean;
+  /** The feed's API path: the bureau's own log, or the platform feed. */
+  path: string;
+  /** The platform feed spans every bureau: it names the bureau on each row, searches by it, and keeps diagnostic detail. */
+  isPlatform?: boolean;
 }
 
-export function AuditView({ description, events, showBureau = false }: AuditViewProps) {
-  const [search, setSearch] = useState("");
+export function AuditView({ description, path, isPlatform = false }: AuditViewProps) {
+  const [person, setPerson] = useState("");
+  const [bureau, setBureau] = useState("");
   const [area, setArea] = useState<AuditArea | null>(null);
   const [isSensitiveOnly, setSensitiveOnly] = useState(false);
-  const [shownCount, setShownCount] = useState(PAGE_SIZE);
   const [opened, setOpened] = useState<AuditEvent | null>(null);
   const [isOpen, setOpen] = useState(false);
-
-  const query = search.trim().toLowerCase();
-  const loaded = events.slice(0, shownCount);
-  // Only the areas this feed actually has, so a chip never filters to nothing.
-  const presentAreas = new Set(events.map((event) => describeEvent(event).area));
-  const areaOptions: Partial<typeof AUDIT_AREA> = {};
-  for (const key of AREA_KEYS) {
-    if (presentAreas.has(key)) areaOptions[key] = AUDIT_AREA[key];
-  }
-  const rows = loaded.filter((event) => {
-    const action = describeEvent(event);
-    if (area !== null && action.area !== area) return false;
-    if (isSensitiveOnly && !action.isSensitive) return false;
-    if (!query) return true;
-    const bureau = event.tenantName?.toLowerCase() ?? "";
-    return action.label.toLowerCase().includes(query) || actorLabel(event).toLowerCase().includes(query) || bureau.includes(query);
-  });
-  const hasOlder = shownCount < events.length;
+  const settledPerson = useDebounce(person.trim(), SEARCH_DELAY_MS);
+  const settledBureau = useDebounce(bureau.trim(), SEARCH_DELAY_MS);
+  // Area and Sensitive only together mean the actions both allow; none in common returns nothing.
+  const actions = actionsMatching(area, isSensitiveOnly);
+  const events = useAuditEvents(path, { actor: settledPerson, bureau: isPlatform ? settledBureau : "", actions });
+  const rows = events.data?.pages.flatMap((page) => page.data) ?? [];
 
   const open = (event: AuditEvent) => {
     setOpened(event);
@@ -62,7 +53,8 @@ export function AuditView({ description, events, showBureau = false }: AuditView
       <PageHeader title="Audit Log" description={description} />
       <div className="flex flex-col gap-2">
         <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
-          <SearchInput label={showBureau ? "Person, bureau or action" : "Person or action"} value={search} onChange={setSearch} />
+          <SearchInput label="Person" value={person} onChange={setPerson} />
+          {isPlatform && <SearchInput label="Bureau" value={bureau} onChange={setBureau} />}
           <Button
             variant={isSensitiveOnly ? "secondary" : "ghost"}
             size="sm"
@@ -73,18 +65,19 @@ export function AuditView({ description, events, showBureau = false }: AuditView
             <ShieldAlertIcon className="text-warning-foreground" />Sensitive only
           </Button>
           <Separator orientation="vertical" className="h-5 self-center!" />
-          <FilterChips label="Filter by area" value={area} options={areaOptions} onChange={setArea} />
+          <FilterChips label="Filter by area" value={area} options={AUDIT_AREA} onChange={setArea} />
         </div>
         <Card className="gap-0 py-0">
-          <AuditTable rows={rows} showBureau={showBureau} onOpen={open} />
-          <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-xs text-muted-foreground">
-            <span className="tabular-nums">Showing the latest {loaded.length} events</span>
-            {hasOlder && <Button variant="outline" size="sm" onClick={() => setShownCount(shownCount + PAGE_SIZE)}>Show older</Button>}
-            {!hasOlder && <span>That’s everything</span>}
-          </div>
+          {!events.data && <ListStatus isPending={events.isPending} isError={events.isError} what="the audit log" onRetry={() => events.refetch()} />}
+          {events.data && (
+            <div className={`transition-opacity ${events.isPlaceholderData ? "opacity-60" : ""}`}>
+              <AuditTable rows={rows} showBureau={isPlatform} onOpen={open} />
+            </div>
+          )}
+          <LoadMore hasNextPage={events.hasNextPage} isFetchingNextPage={events.isFetchingNextPage} onLoadMore={() => events.fetchNextPage()} />
         </Card>
       </div>
-      {opened && <AuditDialog key={opened.id} event={opened} isOpen={isOpen} onOpenChange={setOpen} />}
+      {opened && <AuditDialog key={opened.id} event={opened} showDiagnostics={isPlatform} isOpen={isOpen} onOpenChange={setOpen} />}
     </div>
   );
 }

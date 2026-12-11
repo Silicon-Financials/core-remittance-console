@@ -18,7 +18,7 @@ export const describeEvent = (event: AuditEvent) => {
   return described;
 };
 
-export const actorLabel =(event: AuditEvent) => event.actorName ?? ACTOR_TYPE[event.actorType];
+export const actorLabel = (event: AuditEvent) => event.actorName ?? ACTOR_TYPE[event.actorType];
 
 export const fieldLabel = (field: string) => {
   const known = FIELD_LABEL[field];
@@ -40,4 +40,16 @@ export const changedFields = (event: AuditEvent) => {
   const after = event.changes?.after ?? {};
   const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   return fields.map((field) => ({ field, before: before[field], after: after[field] }));
+};
+
+/** The action names an area chip and the sensitive toggle allow together; null when neither is on. */
+export const actionsMatching = (area: AuditArea | null, isSensitiveOnly: boolean): string[] | null => {
+  if (area === null && !isSensitiveOnly) return null;
+  const names: string[] = [];
+  for (const [action, known] of Object.entries(AUDIT_ACTION)) {
+    if (area !== null && known.area !== area) continue;
+    if (isSensitiveOnly && known.isSensitive !== true) continue;
+    names.push(action);
+  }
+  return names;
 };
