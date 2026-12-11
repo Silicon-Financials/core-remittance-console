@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { FilterChips } from "@/components/filter-chips";
 import { ListStatus } from "@/components/list-status";
-import { Button } from "@/components/ui/button";
+import { LoadMore } from "@/components/load-more";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useObligations, usePayments, useSkippedObligations } from "@/features/settlement/settlement.hooks";
@@ -17,21 +17,6 @@ const STATUS_FILTERS: Record<ObligationStatus, { label: string; dot: string }> =
   OUTSTANDING: { label: "Outstanding", dot: "bg-amber-500" },
   SETTLED: { label: "Settled", dot: "bg-emerald-600" },
 };
-
-interface LoadMoreProps {
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  onLoadMore: () => void;
-}
-
-function LoadMore({ hasNextPage, isFetchingNextPage, onLoadMore }: LoadMoreProps) {
-  if (!hasNextPage) return null;
-  return (
-    <div className="flex justify-center border-t py-3">
-      <Button variant="ghost" size="sm" disabled={isFetchingNextPage} onClick={onLoadMore}>{isFetchingNextPage ? "Loading…" : "Load more"}</Button>
-    </div>
-  );
-}
 
 /** Items, payments and untracked transfers, filtered on the server to the selected position. */
 export function SettlementLists({ scope }: { scope: SettlementScope }) {

@@ -8,10 +8,11 @@ import { ExceptionIcon } from "@/components/icons/overview-icons";
 import { Pager } from "@/components/pager";
 import { RecordDialog } from "@/components/record-dialog";
 import { LINE_STATUS } from "@/features/reconciliation/reconciliation.labels";
-import { sampleStatementLines } from "@/features/reconciliation/reconciliation.sample";
+import { useStatementLines } from "@/features/reconciliation/reconciliation.hooks";
 import type { PartnerStatement } from "@/features/reconciliation/reconciliation.types";
 import { formatDay, formatTime } from "@/lib/date";
 import { formatMinor } from "@/lib/money";
+import { formatPeriod } from "./statement-period";
 
 interface StatementDialogProps {
   statement: PartnerStatement;
@@ -22,7 +23,8 @@ interface StatementDialogProps {
 export function StatementDialog({ statement, isOpen, onOpenChange }: StatementDialogProps) {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
-  const lines = sampleStatementLines(statement, page, limit);
+  const linesPage = useStatementLines(statement.id, { page, limit });
+  const lines = linesPage.data?.data ?? [];
 
   const changeLimit = (next: number) => {
     setLimit(next);
@@ -32,12 +34,11 @@ export function StatementDialog({ statement, isOpen, onOpenChange }: StatementDi
   return (
     <RecordDialog
       title={`${statement.connection.label} statement`}
-      copy={{ label: "Checksum", value: statement.checksum }}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
       <dl className="px-5 pt-2 pb-4 text-sm">
-        <FactRow icon={CreatedIcon} label="Period">{formatDay(statement.periodStart)}, full day</FactRow>
+        <FactRow icon={CreatedIcon} label="Period">{formatPeriod(statement)}</FactRow>
         <FactRow icon={ReferenceIcon} label="Checked">
           {formatDay(statement.importedAt)} <span className="ms-1.5 text-muted-foreground">{formatTime(statement.importedAt)}</span>
         </FactRow>
@@ -46,12 +47,12 @@ export function StatementDialog({ statement, isOpen, onOpenChange }: StatementDi
           <span className="ms-1.5 text-muted-foreground tabular-nums">of {statement.lineCount.toLocaleString("en-GB")} lines</span>
         </FactRow>
       </dl>
+      {linesPage.isError && <p className="border-t px-5 py-4 text-[13px] text-muted-foreground">The statement&apos;s lines could not be loaded.</p>}
       <ul className="border-t text-[13px]">
         {lines.map((line) => {
           const isMatched = line.matchedOperationId !== null;
-          let reference = "No reference";
+          let reference = "No partner reference";
           if (line.externalRef) reference = line.externalRef;
-          if (line.requestKey) reference = line.requestKey;
           return (
             <li key={line.lineNumber} className="flex items-center gap-3 border-b px-5 py-2.5">
               <span className="w-7 text-xs text-muted-foreground tabular-nums">{line.lineNumber}</span>

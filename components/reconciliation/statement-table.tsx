@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PartnerStatement } from "@/features/reconciliation/reconciliation.types";
 import { formatDay, formatTime } from "@/lib/date";
+import { formatPeriod } from "./statement-period";
 
 const HEAD = "h-11 px-4 font-normal tracking-wide text-muted-foreground";
 
@@ -19,7 +20,6 @@ export function StatementTable({ statements, onOpen }: StatementTableProps) {
           <TableHead className={`${HEAD} text-right`}>Lines</TableHead>
           <TableHead className={HEAD}>Open cases</TableHead>
           <TableHead className={HEAD}>Checked</TableHead>
-          <TableHead className={HEAD}>Checksum</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -35,7 +35,7 @@ export function StatementTable({ statements, onOpen }: StatementTableProps) {
                 {statement.connection.label}
               </button>
             </TableCell>
-            <TableCell className="px-4 tabular-nums">{formatDay(statement.periodStart)}</TableCell>
+            <TableCell className="px-4 tabular-nums">{formatPeriod(statement)}</TableCell>
             <TableCell className="px-4 text-right tabular-nums">{statement.lineCount.toLocaleString("en-GB")}</TableCell>
             <TableCell className="px-4">
               {statement.openCaseCount > 0 ? (
@@ -45,7 +45,6 @@ export function StatementTable({ statements, onOpen }: StatementTableProps) {
               )}
             </TableCell>
             <TableCell className="px-4 text-muted-foreground tabular-nums">{formatDay(statement.importedAt)} {formatTime(statement.importedAt)}</TableCell>
-            <TableCell className="px-4 font-mono text-xs text-muted-foreground">{statement.checksum.slice(0, 12)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

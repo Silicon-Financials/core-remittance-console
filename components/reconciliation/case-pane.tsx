@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { FactRow } from "@/components/fact-row";
 import { CreatedIcon, ReferenceIcon } from "@/components/icons/detail-icons";
@@ -9,7 +10,6 @@ import { PartnerConnectionsIcon } from "@/components/icons/settings-icons";
 import { Button } from "@/components/ui/button";
 import { CASE_KIND, RESOLUTION } from "@/features/reconciliation/reconciliation.labels";
 import { applyBlocker, canResolveCase } from "@/features/reconciliation/reconciliation.rules";
-import { SAMPLE_RECON_NOW, SAMPLE_STATEMENTS } from "@/features/reconciliation/reconciliation.sample";
 import type { CaseAction, ReconciliationCase } from "@/features/reconciliation/reconciliation.types";
 import { formatAge, formatDay, formatTime } from "@/lib/date";
 import { useBureau } from "@/features/workspace/workspace.hooks";
@@ -17,15 +17,16 @@ import { CaseCompare } from "./case-compare";
 
 interface CasePaneProps {
   item: ReconciliationCase;
+  isResolving: boolean;
   onAction: (action: CaseAction) => void;
 }
 
-export function CasePane({ item, onAction }: CasePaneProps) {
+export function CasePane({ item, isResolving, onAction }: CasePaneProps) {
   const { role } = useBureau();
   const isOpen = item.resolvedAt === null;
   const canResolve = isOpen && canResolveCase(role);
   const blocker = applyBlocker(item);
-  const statement = SAMPLE_STATEMENTS.find((candidate) => candidate.id === item.statementId);
+  const [now] = useState(() => Date.now());
 
   return (
     <div className="@container/file flex min-w-0 flex-col">
@@ -36,8 +37,8 @@ export function CasePane({ item, onAction }: CasePaneProps) {
         </div>
         {canResolve && (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => onAction("DISMISS")}>Dismiss</Button>
-            {blocker === null && <Button onClick={() => onAction("APPLY")}>Apply partner result</Button>}
+            <Button variant="outline" disabled={isResolving} onClick={() => onAction("DISMISS")}>Dismiss</Button>
+            {blocker === null && <Button disabled={isResolving} onClick={() => onAction("APPLY")}>Apply partner result</Button>}
           </div>
         )}
       </div>
@@ -46,7 +47,7 @@ export function CasePane({ item, onAction }: CasePaneProps) {
           <div className="rounded-lg bg-success px-3 py-2.5 text-[13px] text-success-foreground">
             <p className="font-medium">{RESOLUTION[item.resolution]}</p>
             <p className="mt-0.5 opacity-90">
-              {item.resolvedBy} · {formatAge(item.resolvedAt ?? item.createdAt, SAMPLE_RECON_NOW)} ago · “{item.resolutionReason}”
+              {item.resolvedBy ?? "A former staff member"} · {formatAge(item.resolvedAt ?? item.createdAt, now)} ago · “{item.resolutionReason}”
             </p>
           </div>
         )}
@@ -64,11 +65,8 @@ export function CasePane({ item, onAction }: CasePaneProps) {
         )}
         <dl className="text-sm">
           <FactRow icon={PartnerConnectionsIcon} label="Partner">{item.connection.label}</FactRow>
-          {statement && (
-            <FactRow icon={ReferenceIcon} label="Statement">
-              {formatDay(statement.periodStart)}
-              <span className="ms-1.5 text-muted-foreground">· {statement.lineCount} lines</span>
-            </FactRow>
+          {item.statementLine && (
+            <FactRow icon={ReferenceIcon} label="Statement">Line {item.statementLine.lineNumber}</FactRow>
           )}
           <FactRow icon={TransfersIcon} label="Transfer">
             {item.operation?.transfer ? (

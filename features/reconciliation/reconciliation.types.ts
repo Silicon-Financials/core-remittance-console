@@ -6,6 +6,7 @@ export type OperationKind = "COLLECTION" | "PAYOUT";
 export type OperationStatus = "CREATED" | "UNKNOWN" | "SUBMITTED" | "SUCCEEDED" | "FAILED";
 export type LineStatus = "SUCCEEDED" | "FAILED" | "PENDING";
 export type CaseAction = "APPLY" | "DISMISS";
+export type CaseStatus = "open" | "resolved";
 
 /** What each side said, flat, as the API stores it. A side the case has no record of is absent. */
 export interface CaseDetail {
@@ -43,7 +44,6 @@ export interface PartnerStatement {
   connection: PartnerRef;
   periodStart: string;
   periodEnd: string;
-  checksum: string;
   importedAt: string;
   lineCount: number;
   openCaseCount: number;
@@ -53,10 +53,34 @@ export interface StatementLine {
   lineNumber: number;
   kind: OperationKind;
   externalRef: string | null;
-  requestKey: string | null;
   amountMinor: string;
   currency: string;
   status: LineStatus;
   occurredAt: string;
   matchedOperationId: string | null;
+}
+
+/** GET .../reconciliation/summary: the Statement checks card and the tab counts. */
+export interface ReconciliationSummary {
+  openCount: number;
+  resolvedCount: number;
+  openByKind: Record<CaseKind, number>;
+  oldestOpenAt: string | null;
+  statementCount: number;
+}
+
+export interface CursorPage<T> {
+  data: T[];
+  pagination: { nextCursor: string | null; hasNextPage: boolean };
+}
+
+export interface StatementLinesPage {
+  data: StatementLine[];
+  pagination: { page: number; limit: number; total: number; totalPages: number; hasNextPage: boolean };
+}
+
+export interface CaseFilters {
+  status: CaseStatus;
+  kind: CaseKind | null;
+  search: string;
 }

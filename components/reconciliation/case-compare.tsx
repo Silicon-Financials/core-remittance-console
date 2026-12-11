@@ -33,7 +33,6 @@ export function CaseCompare({ item }: { item: ReconciliationCase }) {
     { label: "Type", ours: ourKind, theirs: theirKind },
     { label: "Amount", ours: moneyOf(detail.operationAmountMinor, detail.operationCurrency), theirs: moneyOf(detail.lineAmountMinor, detail.lineCurrency) },
     { label: "Result", ours: ourStatus, theirs: theirStatus },
-    { label: "Request key", ours: detail.operationRequestKey ?? null, theirs: detail.lineRequestKey ?? null, isMono: true },
     { label: "Partner reference", ours: detail.operationExternalRef ?? null, theirs: detail.lineExternalRef ?? null, isMono: true },
   ];
 
