@@ -8,10 +8,11 @@ export const canLookUpPickup = (role: TenantRole) => role === "OPERATIONS" || ro
 // Cash is paid from a branch, so a teller with none assigned neither claims nor confirms.
 export const canPayCash = ({ role, branch }: BureauMembership) => role === "OPERATIONS" && branch !== null;
 
-export const canConfirmPickup = (pickup: PickupRow, bureau: BureauMembership, userId: string) =>
-  pickup.status === "CLAIMED" && canPayCash(bureau) && pickup.claimedBy.id === userId;
+// No branch check: the claimant may have moved branch after handing the cash over, and it must still be recorded.
+export const canConfirmPickup = (pickup: PickupRow, role: TenantRole, userId: string) =>
+  pickup.status === "CLAIMED" && role === "OPERATIONS" && pickup.claimedBy.id === userId;
 
-// Past this, an open claim needs an admin to release it or record it as paid.
+// Informational only: past this, an open claim probably needs an admin to release it or record it as paid.
 const STALE_CLAIM_HOURS = 4;
 const HOUR = 3_600_000;
 

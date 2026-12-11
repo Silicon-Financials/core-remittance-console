@@ -31,6 +31,11 @@ export interface PickupRow {
   currency: string;
 }
 
+export interface PickupsPage {
+  data: PickupRow[];
+  pagination: { limit: number; nextCursor: string | null; hasNextPage: boolean };
+}
+
 export interface PickupLookup {
   transferId: string;
   reference: string;

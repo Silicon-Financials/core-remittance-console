@@ -30,7 +30,7 @@ export function PickupDialog({ row, isOpen, onOpenChange, onAction }: PickupDial
   const { label, badge } = PICKUP_STATUS[row.status];
 
   let footer = null;
-  if (canConfirmPickup(row, bureau, userId)) {
+  if (canConfirmPickup(row, bureau.role, userId)) {
     footer = <Button onClick={() => onAction("confirm")}>Confirm cash handed over</Button>;
   }
   if (canResolvePickup(row, bureau.role, userId)) {

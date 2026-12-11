@@ -14,12 +14,14 @@ const REFERENCE_LENGTH = 12;
 interface PickupLookupCardProps {
   result: PickupLookup | null;
   missedReference: string | null;
+  /** A lookup, claim or confirm is in flight; nothing about paying is shown until it settles. */
+  isChecking: boolean;
   onLookUp: (reference: string) => void;
   onClaim: (idType: PickupIdType) => void;
   onConfirm: () => void;
 }
 
-export function PickupLookupCard({ result, missedReference, onLookUp, onClaim, onConfirm }: PickupLookupCardProps) {
+export function PickupLookupCard({ result, missedReference, isChecking, onLookUp, onClaim, onConfirm }: PickupLookupCardProps) {
   const [reference, setReference] = useState("");
 
   // Lookup is rate limited, so it runs on submit and never while typing.
@@ -43,7 +45,7 @@ export function PickupLookupCard({ result, missedReference, onLookUp, onClaim, o
             className="h-9 font-mono uppercase placeholder:font-sans placeholder:normal-case"
             onChange={(event) => setReference(event.target.value)}
           />
-          <Button type="submit" className="h-9 px-4" disabled={reference.trim() === ""}>Look up</Button>
+          <Button type="submit" className="h-9 px-4" disabled={reference.trim() === "" || isChecking}>Look up</Button>
         </div>
       </form>
       <div className="mt-4 flex flex-1 flex-col border-t border-dashed pt-4" aria-live="polite">
@@ -54,7 +56,8 @@ export function PickupLookupCard({ result, missedReference, onLookUp, onClaim, o
             <span className="text-muted-foreground"> Check it with the beneficiary.</span>
           </p>
         )}
-        {!result && !missedReference && (
+        {isChecking && <p className="text-[13px] text-muted-foreground">Checking with the server…</p>}
+        {!isChecking && !result && !missedReference && (
           <p className="text-[13px] text-muted-foreground">The amount and beneficiary appear here when the transfer can be paid.</p>
         )}
       </div>

@@ -81,11 +81,11 @@ export function LookupResult({ result, onClaim, onConfirm }: LookupResultProps) 
       )}
       {result.state === "READY" && !canClaim && !isBranchless && <p className="text-muted-foreground">Only Operations staff can claim a pickup.</p>}
       {result.state === "READY" && isBranchless && <p className="text-muted-foreground">You need a branch before you can claim a pickup.</p>}
-      {isOwnClaim && isBranchless && <p className="text-muted-foreground">You need a branch before you can confirm this pickup.</p>}
-      {isOwnClaim && !isBranchless && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted-foreground">Count the cash with the beneficiary first.</p>
-          <Button onClick={onConfirm}>Confirm cash handed over</Button>
+      {/* Confirm needs no branch: the claimant may have moved since handing the cash over. */}
+      {isOwnClaim && (
+        <div className="flex flex-col gap-3 rounded-xl border border-emerald-600/40 px-4 py-3">
+          <p>This claim is yours. Hand over the cash now and count it with the beneficiary.</p>
+          <Button className="self-end" onClick={onConfirm}>Confirm payment</Button>
         </div>
       )}
     </div>
