@@ -1,3 +1,5 @@
+import type { AccountCode, LedgerEvent, PostingSide } from "@/features/ledger/ledger.types";
+
 export type TransferStatus =
   | "CREATED" | "FUNDING" | "FUNDED" | "SUBMITTED" | "PAID" | "PAYOUT_HELD" | "FAILED" | "CANCELLED";
 
@@ -58,7 +60,24 @@ export interface TransferOperation {
   settlement: { outstandingMinor: string; currency: string; dueOn: string } | null;
 }
 
-/** The fields the dialog reads; the API also sends journals, open cases and cash pickups. */
+/** heldWith names the partner or branch for accounts that belong to one. */
+export interface TransferPosting {
+  id: string;
+  accountCode: AccountCode;
+  heldWith: string | null;
+  side: PostingSide;
+  amountMinor: string;
+  currency: string;
+}
+
+export interface TransferJournal {
+  id: string;
+  eventType: LedgerEvent;
+  occurredAt: string;
+  postings: TransferPosting[];
+}
+
+/** The fields the dialog reads; the API also sends open cases and cash pickups. */
 export interface TransferDetail {
   id: string;
   reference: string;
@@ -79,4 +98,6 @@ export interface TransferDetail {
   beneficiary: { fullName: string; country: string; provider: string | null; destinationLast4: string | null };
   timeline: TransferEvent[];
   operations: TransferOperation[];
+  /** Null for roles the API does not show the ledger to. */
+  journals: TransferJournal[] | null;
 }

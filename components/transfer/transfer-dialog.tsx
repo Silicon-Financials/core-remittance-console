@@ -7,10 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { customerName } from "@/features/customer/customer.labels";
 import type { TransferAction } from "@/features/transfer/transfer.actions";
 import { useTransfer } from "@/features/transfer/transfer.hooks";
-import { canCancelTransfer, canRetryPayout } from "@/features/transfer/transfer.rules";
+import { canCancelTransfer, canReadLedger, canRetryPayout } from "@/features/transfer/transfer.rules";
 import type { TransferRow } from "@/features/transfer/transfer.types";
 import { useBureau } from "@/features/workspace/workspace.hooks";
 import { TransferFacts } from "./transfer-facts";
+import { TransferLedger } from "./transfer-ledger";
 import { TransferOperations } from "./transfer-operations";
 import { TransferTimeline } from "./transfer-timeline";
 
@@ -35,6 +36,8 @@ export function TransferDialog({ row, isOpen, onOpenChange, onAction }: Transfer
     footer = <Button onClick={() => onAction("retry")}>Retry payout</Button>;
   }
 
+  const showsLedger = transfer !== undefined && transfer.journals !== null && canReadLedger(role);
+
   return (
     <RecordDialog
       title={`${customerName(row.customer)} to ${row.beneficiaryName}`}
@@ -51,9 +54,11 @@ export function TransferDialog({ row, isOpen, onOpenChange, onAction }: Transfer
             <TabsList variant="line" className="h-11! w-full justify-start border-y px-4">
               <TabsTrigger value="timeline" className="flex-none px-2">Timeline</TabsTrigger>
               <TabsTrigger value="operations" className="flex-none px-2">Partner operations</TabsTrigger>
+              {showsLedger && <TabsTrigger value="ledger" className="flex-none px-2">Ledger entries</TabsTrigger>}
             </TabsList>
             <TabsContent value="timeline" className="px-5 py-4"><TransferTimeline events={transfer.timeline} /></TabsContent>
             <TabsContent value="operations" className="px-5 py-4"><TransferOperations operations={transfer.operations} /></TabsContent>
+            {showsLedger && <TabsContent value="ledger" className="px-5 py-4"><TransferLedger transfer={transfer} /></TabsContent>}
           </Tabs>
         </>
       )}
