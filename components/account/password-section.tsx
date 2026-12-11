@@ -20,11 +20,14 @@ const FIELDS = [
 ] as const;
 
 interface PasswordSectionProps {
-  onChange: () => void;
+  isSaving: boolean;
+  isSendingReset: boolean;
+  /** Calls onSaved only on success, so a wrong current password can be fixed in place. */
+  onChange: (change: { currentPassword: string; newPassword: string; revokeOtherSessions: boolean }, onSaved: () => void) => void;
   onForgot: () => void;
 }
 
-export function PasswordSection({ onChange, onForgot }: PasswordSectionProps) {
+export function PasswordSection({ isSaving, isSendingReset, onChange, onForgot }: PasswordSectionProps) {
   const [draft, setDraft] = useState(EMPTY);
   const [isShown, setShown] = useState(false);
   const [signOutOthers, setSignOutOthers] = useState(true);
@@ -32,14 +35,13 @@ export function PasswordSection({ onChange, onForgot }: PasswordSectionProps) {
   const hasTyped = draft.current !== "" || draft.next !== "" || draft.confirm !== "";
 
   const change = () => {
-    onChange();
-    setDraft(EMPTY);
+    onChange({ currentPassword: draft.current, newPassword: draft.next, revokeOtherSessions: signOutOthers }, () => setDraft(EMPTY));
   };
 
   const footer = (
     <>
-      <Button variant="link" size="sm" className="me-auto h-auto px-0 text-xs text-muted-foreground" onClick={onForgot}>Forgot your current password?</Button>
-      <Button size="sm" disabled={problem !== null} onClick={change}>Change password</Button>
+      <Button variant="link" size="sm" className="me-auto h-auto px-0 text-xs text-muted-foreground" disabled={isSendingReset} onClick={onForgot}>Forgot your current password?</Button>
+      <Button size="sm" disabled={problem !== null || isSaving} onClick={change}>Change password</Button>
     </>
   );
 

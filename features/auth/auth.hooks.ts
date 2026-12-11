@@ -11,7 +11,7 @@ interface AuthFailure {
 }
 
 // Better Auth returns its errors instead of throwing; React Query needs a throw to run the global error toast.
-const throwIfFailed = (error: AuthFailure | null) => {
+export const throwIfFailed = (error: AuthFailure | null) => {
   if (error) throw new Error(error.message ?? "Something went wrong");
 };
 

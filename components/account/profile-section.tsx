@@ -14,11 +14,13 @@ import { SettingsSection } from "@/components/settings-section";
 interface ProfileSectionProps {
   name: string;
   email: string;
+  isEmailVerified: boolean;
   role: string;
-  onSave: () => void;
+  isSaving: boolean;
+  onSave: (name: string) => void;
 }
 
-export function ProfileSection({ name, email, role, onSave }: ProfileSectionProps) {
+export function ProfileSection({ name, email, isEmailVerified, role, isSaving, onSave }: ProfileSectionProps) {
   const [draft, setDraft] = useState(name);
   const problem = nameProblem(draft);
   const isChanged = draft.trim() !== name;
@@ -26,7 +28,7 @@ export function ProfileSection({ name, email, role, onSave }: ProfileSectionProp
   const footer = (
     <>
       {isChanged && <Button variant="ghost" size="sm" onClick={() => setDraft(name)}>Discard</Button>}
-      <Button size="sm" disabled={!isChanged || problem !== null} onClick={onSave}>Save changes</Button>
+      <Button size="sm" disabled={!isChanged || problem !== null || isSaving} onClick={() => onSave(draft.trim())}>Save changes</Button>
     </>
   );
 
@@ -48,9 +50,11 @@ export function ProfileSection({ name, email, role, onSave }: ProfileSectionProp
         <FieldRow label="Email" hint="To change it, contact Gomindz.">
           <div className="flex h-8 items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-2.5">
             <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">{email}</span>
-            <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-              <BadgeCheckIcon className="size-3.5" />Verified
-            </span>
+            {isEmailVerified && (
+              <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <BadgeCheckIcon className="size-3.5" />Verified
+              </span>
+            )}
           </div>
         </FieldRow>
         <FieldRow label="Role" hint="Set by your bureau’s admins.">
