@@ -5,11 +5,17 @@ const DAY = 86_400_000;
 // The API allocates at most this many items in one payment.
 export const MAX_ALLOCATIONS = 100;
 
-// Mirrors the API: admins and finance record money that moved.
-export const canRecordPayment = (role: TenantRole) => role === "ADMIN" || role === "FINANCE";
+// Mirrors the API: admins and finance record money that moved, through a dev-only route for mock partners.
+export const canRecordPayment = (role: TenantRole) => process.env.NODE_ENV !== "production" && (role === "ADMIN" || role === "FINANCE");
 
-/** Whole days from `now` to the due date; negative when overdue. */
-export const daysUntil = (dueOn: string, now: number) => Math.round((Date.parse(dueOn) - now) / DAY);
+/** Midnight UTC today: due dates are UTC calendar days. */
+export const utcToday = () => {
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+};
+
+/** Whole days from today to the due date; negative when overdue. */
+export const daysUntil = (dueOn: string, today: number) => Math.round((Date.parse(dueOn) - today) / DAY);
 
 export interface SettlementTarget {
   connectionId: string;

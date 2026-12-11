@@ -14,7 +14,7 @@ interface AllocationPreviewProps {
   currency: string;
 }
 
-/** What the payment will settle, item by item, before anything is recorded. */
+/** An estimate of what the payment will settle; the server decides when it is recorded. */
 export function AllocationPreview({ preview, mode, currency }: AllocationPreviewProps) {
   // Oldest-due can queue up to 100 items; only the ones the money reaches are worth listing.
   let lines = preview.lines;
@@ -24,7 +24,7 @@ export function AllocationPreview({ preview, mode, currency }: AllocationPreview
 
   return (
     <div className="rounded-xl bg-muted/50 text-[13px]">
-      <p className="px-4 pt-3 pb-2 text-xs text-muted-foreground">This payment will settle</p>
+      <p className="px-4 pt-3 pb-2 text-xs text-muted-foreground">Estimate: the server applies it when you record</p>
       {lines.length === 0 && <p className="px-4 pb-3">No item is due yet, so none of it is applied.</p>}
       {/* Same fade as RecordDialog: the padding sits under the mask, so the last row stays crisp. */}
       <ul className="no-scrollbar sm:max-h-52 sm:overflow-y-auto sm:mask-b-from-[calc(100%-1.5rem)] sm:pb-4">

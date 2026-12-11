@@ -23,6 +23,10 @@ export function PositionCards({ positions, selectedKey, onSelect }: PositionCard
         const key = positionKey(position);
         const isSelected = key === selectedKey;
         const { currency } = position;
+        let cycle = "No settlement cycle";
+        if (position.cycleDays === 0) cycle = "Settles the same day";
+        if (position.cycleDays === 1) cycle = "Settles every day";
+        if (position.cycleDays !== null && position.cycleDays > 1) cycle = `Settles every ${position.cycleDays} days`;
         const sizes = {
           overdue: Number(position.overdueMinor),
           week: Number(position.dueThisWeekMinor),
@@ -39,7 +43,7 @@ export function PositionCards({ positions, selectedKey, onSelect }: PositionCard
             <span className="flex items-start justify-between gap-3">
               <span className="leading-tight">
                 <span className="block text-[13px] font-medium">{position.connection.label}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">Settles every {position.cycleDays} {position.cycleDays === 1 ? "day" : "days"}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{cycle}</span>
               </span>
               <span className="flex items-center gap-1.5 rounded-full border px-2 text-[11px] leading-5">
                 <span className={`size-1.5 rounded-full ${SIDE[position.side].tone}`} />

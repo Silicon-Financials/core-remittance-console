@@ -9,12 +9,12 @@ import type { DueDay } from "@/features/settlement/settlement.types";
 
 const HEIGHT = 150;
 const DAY_LABEL = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const TODAY_INDEX = 7;
 
 export function DueCalendar({ days, overdueCount }: { days: DueDay[]; overdueCount: number }) {
   const ink = useChartInk();
-  const dueToday = days[TODAY_INDEX]?.count ?? 0;
-  const nextWeek = days.slice(TODAY_INDEX + 1, TODAY_INDEX + 8).reduce((sum, day) => sum + day.count, 0);
+  // The API lists today first, then the next 20 days.
+  const dueToday = days[0]?.count ?? 0;
+  const nextWeek = days.slice(1, 8).reduce((sum, day) => sum + day.count, 0);
 
   // Dots match the bars: overdue, today, upcoming.
   const figures = [
@@ -25,12 +25,8 @@ export function DueCalendar({ days, overdueCount }: { days: DueDay[]; overdueCou
 
   const options = useMemo<ApexOptions>(() => ({
     chart: { type: "bar", animations: { enabled: false }, toolbar: { show: false }, zoom: { enabled: false }, fontFamily: "var(--font-geist-sans)", background: "transparent" },
-    // Past days still unsettled are overdue, today is the accent, the rest is upcoming.
-    colors: [({ dataPointIndex }: { dataPointIndex: number }) => {
-      if (dataPointIndex < TODAY_INDEX) return ink.outflow;
-      if (dataPointIndex === TODAY_INDEX) return ink.line;
-      return ink.grid;
-    }],
+    // Today is the accent, the rest is upcoming; overdue is the figure beside the chart.
+    colors: [({ dataPointIndex }: { dataPointIndex: number }) => (dataPointIndex === 0 ? ink.line : ink.grid)],
     plotOptions: { bar: { columnWidth: "58%", borderRadius: 3, borderRadiusApplication: "end" } },
     dataLabels: { enabled: false },
     grid: { borderColor: ink.separator, strokeDashArray: 3, padding: { left: 0, right: 0, top: -10 } },
@@ -41,7 +37,7 @@ export function DueCalendar({ days, overdueCount }: { days: DueDay[]; overdueCou
       labels: {
         rotate: 0,
         hideOverlappingLabels: false,
-        style: { colors: days.map((_, index) => (index === TODAY_INDEX ? ink.active : ink.label)), fontSize: "11px" },
+        style: { colors: days.map((_, index) => (index === 0 ? ink.active : ink.label)), fontSize: "11px" },
       },
       tickAmount: 7,
     },
@@ -68,7 +64,7 @@ export function DueCalendar({ days, overdueCount }: { days: DueDay[]; overdueCou
             </div>
           ))}
         </dl>
-        <div style={{ height: HEIGHT }} role="img" aria-label="Unsettled items due per day, from a week ago to two weeks ahead">
+        <div style={{ height: HEIGHT }} role="img" aria-label="Unsettled items due per day, from today to three weeks ahead">
           <ApexChart type="bar" height={HEIGHT} width="100%" options={options} series={[{ name: "Items due", data: days.map((day) => day.count) }]} />
         </div>
       </div>

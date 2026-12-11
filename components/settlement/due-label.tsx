@@ -1,10 +1,9 @@
-import { daysUntil } from "@/features/settlement/settlement.rules";
-import { SAMPLE_SETTLEMENT_NOW } from "@/features/settlement/settlement.sample";
+import { daysUntil, utcToday } from "@/features/settlement/settlement.rules";
 import { formatDay } from "@/lib/date";
 
 /** The due date, with how far off it is; overdue reads in red. */
 export function DueLabel({ dueOn, isSettled }: { dueOn: string; isSettled: boolean }) {
-  const days = daysUntil(dueOn, SAMPLE_SETTLEMENT_NOW);
+  const days = daysUntil(dueOn, utcToday());
   let detail = `in ${days} days`;
   if (days === 1) detail = "tomorrow";
   if (days === 0) detail = "today";

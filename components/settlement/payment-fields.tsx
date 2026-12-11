@@ -1,4 +1,3 @@
-import { DatePicker } from "@/components/date-picker";
 import { Segmented } from "@/components/overview/segmented";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -49,26 +48,20 @@ export function PaymentFields({ form, positions }: PaymentFieldsProps) {
         <Label>Direction</Label>
         <Segmented label="Direction" value={form.side} options={DIRECTIONS} onChange={form.setSide} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="settle-amount">Amount</Label>
-          <InputGroup className="h-9">
-            <InputGroupInput
-              id="settle-amount"
-              inputMode="decimal"
-              placeholder="0.00"
-              value={form.amount}
-              aria-invalid={form.isAmountInvalid}
-              className="tabular-nums"
-              onChange={(event) => form.setAmount(event.target.value)}
-            />
-            <InputGroupAddon align="inline-end">{form.currency}</InputGroupAddon>
-          </InputGroup>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="settle-date">Value date</Label>
-          <DatePicker id="settle-date" value={form.valueDate} onChange={form.setValueDate} />
-        </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="settle-amount">Amount</Label>
+        <InputGroup className="h-9">
+          <InputGroupInput
+            id="settle-amount"
+            inputMode="decimal"
+            placeholder="0.00"
+            value={form.amount}
+            aria-invalid={form.isAmountInvalid}
+            className="tabular-nums"
+            onChange={(event) => form.setAmount(event.target.value)}
+          />
+          <InputGroupAddon align="inline-end">{form.currency}</InputGroupAddon>
+        </InputGroup>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="settle-reference">Statement reference</Label>
