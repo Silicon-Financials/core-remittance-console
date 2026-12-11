@@ -7,7 +7,8 @@ import { CreatedIcon, ReferenceIcon } from "@/components/icons/detail-icons";
 import { ExceptionIcon } from "@/components/icons/overview-icons";
 import { Pager } from "@/components/pager";
 import { RecordDialog } from "@/components/record-dialog";
-import { LINE_STATUS } from "@/features/reconciliation/reconciliation.labels";
+import { LINE_REVIEW, LINE_STATUS } from "@/features/reconciliation/reconciliation.labels";
+import { lineReview } from "@/features/reconciliation/reconciliation.rules";
 import { useStatementLines } from "@/features/reconciliation/reconciliation.hooks";
 import type { PartnerStatement } from "@/features/reconciliation/reconciliation.types";
 import { formatDay, formatTime } from "@/lib/date";
@@ -50,7 +51,7 @@ export function StatementDialog({ statement, isOpen, onOpenChange }: StatementDi
       {linesPage.isError && <p className="border-t px-5 py-4 text-[13px] text-muted-foreground">The statement&apos;s lines could not be loaded.</p>}
       <ul className="border-t text-[13px]">
         {lines.map((line) => {
-          const isMatched = line.matchedOperationId !== null;
+          const review = LINE_REVIEW[lineReview(line)];
           let reference = "No partner reference";
           if (line.externalRef) reference = line.externalRef;
           return (
@@ -60,10 +61,12 @@ export function StatementDialog({ statement, isOpen, onOpenChange }: StatementDi
                 <span className="block truncate font-mono text-xs">{reference}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{LINE_STATUS[line.status]} · {formatTime(line.occurredAt)}</span>
               </span>
-              <span className="text-right tabular-nums">{formatMinor(line.amountMinor, line.currency)}</span>
-              <span className={`flex w-24 items-center gap-1.5 text-xs ${isMatched ? "text-muted-foreground" : "text-red-600 dark:text-red-400"}`}>
-                <span className={`size-1.5 rounded-full ${isMatched ? "bg-emerald-500" : "bg-red-500"}`} />
-                {isMatched ? "Matched" : "Unmatched"}
+              <span className="text-right tabular-nums">
+                <span className="text-xs text-muted-foreground">{line.currency}</span> {formatMinor(line.amountMinor, line.currency)}
+              </span>
+              <span className={`flex w-28 items-center gap-1.5 text-xs ${review.text}`}>
+                <span className={`size-1.5 rounded-full ${review.dot}`} />
+                {review.label}
               </span>
             </li>
           );

@@ -10,6 +10,7 @@ import type {
   PartnerStatement,
   ReconciliationCase,
   ReconciliationSummary,
+  ResolveExternallyBody,
   StatementLinesPage,
 } from "./reconciliation.types";
 
@@ -97,6 +98,22 @@ export const useResolveCase = () => {
         keys.push("transfers", "transfer", "ledger-summary", "ledger-accounts", "ledger-postings");
         keys.push("settlement-positions", "settlement-due-days", "settlement-obligations", "settlement-skipped", "liquidity-accounts");
       }
+      return Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key, tenantId] })));
+    },
+  });
+};
+
+/** Records a shortfall corrected outside the app. No money moves here, so only reconciliation refreshes. */
+export const useResolveExternally = () => {
+  const queryClient = useQueryClient();
+  const { tenantId } = useBureau();
+
+  return useMutation({
+    mutationFn: ({ caseId, body }: { caseId: string; body: ResolveExternallyBody }) =>
+      axiosInstance.post(`/ops/tenants/${tenantId}/reconciliation/cases/${caseId}/resolve-externally`, body),
+    onSuccess: () => {
+      toast.success("Case resolved externally");
+      const keys = ["reconciliation-summary", "reconciliation-cases", "reconciliation-statements", "reconciliation-statement-lines"];
       return Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key, tenantId] })));
     },
   });

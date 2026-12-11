@@ -9,11 +9,12 @@ import { TransfersIcon } from "@/components/icons/operations-icons";
 import { PartnerConnectionsIcon } from "@/components/icons/settings-icons";
 import { Button } from "@/components/ui/button";
 import { CASE_KIND, RESOLUTION } from "@/features/reconciliation/reconciliation.labels";
-import { applyBlocker, canResolveCase } from "@/features/reconciliation/reconciliation.rules";
+import { applyBlocker, canResolveCase, resolveExternallyBlocker } from "@/features/reconciliation/reconciliation.rules";
 import type { CaseAction, ReconciliationCase } from "@/features/reconciliation/reconciliation.types";
 import { formatAge, formatDay, formatTime } from "@/lib/date";
 import { useBureau } from "@/features/workspace/workspace.hooks";
 import { CaseCompare } from "./case-compare";
+import { ResolveExternallyDialog } from "./resolve-externally-dialog";
 
 interface CasePaneProps {
   item: ReconciliationCase;
@@ -27,6 +28,8 @@ export function CasePane({ item, isResolving, onAction }: CasePaneProps) {
   const canResolve = isOpen && canResolveCase(role);
   const blocker = applyBlocker(item);
   const [now] = useState(() => Date.now());
+  const [isResolvingExternally, setResolvingExternally] = useState(false);
+  const canResolveExternally = canResolve && resolveExternallyBlocker(item) === null;
 
   return (
     <div className="@container/file flex min-w-0 flex-col">
@@ -39,6 +42,7 @@ export function CasePane({ item, isResolving, onAction }: CasePaneProps) {
           <div className="flex gap-2">
             <Button variant="outline" disabled={isResolving} onClick={() => onAction("DISMISS")}>Dismiss</Button>
             {blocker === null && <Button disabled={isResolving} onClick={() => onAction("APPLY")}>Apply partner result</Button>}
+            {canResolveExternally && <Button disabled={isResolving} onClick={() => setResolvingExternally(true)}>Resolve externally</Button>}
           </div>
         )}
       </div>
@@ -49,6 +53,7 @@ export function CasePane({ item, isResolving, onAction }: CasePaneProps) {
             <p className="mt-0.5 opacity-90">
               {item.resolvedBy ?? "A former staff member"} · {formatAge(item.resolvedAt ?? item.createdAt, now)} ago · “{item.resolutionReason}”
             </p>
+            {item.correctionReference && <p className="mt-0.5 opacity-90">Correction reference <span className="font-mono">{item.correctionReference}</span></p>}
           </div>
         )}
         <CaseCompare item={item} />
@@ -80,6 +85,7 @@ export function CasePane({ item, isResolving, onAction }: CasePaneProps) {
           </FactRow>
         </dl>
       </div>
+      {isResolvingExternally && <ResolveExternallyDialog item={item} onClose={() => setResolvingExternally(false)} />}
     </div>
   );
 }

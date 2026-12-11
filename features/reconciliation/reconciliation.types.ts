@@ -1,7 +1,7 @@
 import type { PartnerRef } from "@/features/settlement/settlement.types";
 
 export type CaseKind = "MISSING_PLATFORM" | "MISSING_PARTNER" | "AMOUNT_VARIANCE" | "STATUS_VARIANCE" | "DUPLICATE";
-export type CaseResolution = "PARTNER_RESULT_APPLIED" | "DISMISSED_FALSE_POSITIVE";
+export type CaseResolution = "PARTNER_RESULT_APPLIED" | "DISMISSED_FALSE_POSITIVE" | "RESOLVED_EXTERNALLY";
 export type OperationKind = "COLLECTION" | "PAYOUT";
 export type OperationStatus = "CREATED" | "UNKNOWN" | "SUBMITTED" | "SUCCEEDED" | "FAILED";
 export type LineStatus = "SUCCEEDED" | "FAILED" | "PENDING";
@@ -35,6 +35,8 @@ export interface ReconciliationCase {
   operation: { id: string; kind: OperationKind; status: OperationStatus; transfer: { id: string; reference: string } | null } | null;
   resolution: CaseResolution | null;
   resolutionReason: string | null;
+  /** Set only when the case was resolved externally. */
+  correctionReference: string | null;
   resolvedAt: string | null;
   resolvedBy: string | null;
 }
@@ -58,6 +60,8 @@ export interface StatementLine {
   status: LineStatus;
   occurredAt: string;
   matchedOperationId: string | null;
+  /** Kinds of the open cases raised on this line. */
+  openCaseKinds: CaseKind[];
 }
 
 /** GET .../reconciliation/summary: the Statement checks card and the tab counts. */
@@ -83,4 +87,12 @@ export interface CaseFilters {
   status: CaseStatus;
   kind: CaseKind | null;
   search: string;
+}
+
+/** POST .../cases/:caseId/resolve-externally. Both confirmations are the staff member's attestation. */
+export interface ResolveExternallyBody {
+  reason: string;
+  correctionReference: string;
+  beneficiaryReceivedShortfall: true;
+  noLedgerAdjustmentOutstanding: true;
 }

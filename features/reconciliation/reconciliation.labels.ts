@@ -1,3 +1,4 @@
+import type { LineReview } from "./reconciliation.rules";
 import type { CaseKind, CaseResolution, LineStatus, OperationKind, OperationStatus } from "./reconciliation.types";
 
 export const CASE_KIND: Record<CaseKind, { label: string; meaning: string; dot: string }> = {
@@ -31,6 +32,7 @@ export const CASE_KIND: Record<CaseKind, { label: string; meaning: string; dot: 
 export const RESOLUTION: Record<CaseResolution, string> = {
   PARTNER_RESULT_APPLIED: "Partner result applied",
   DISMISSED_FALSE_POSITIVE: "Dismissed, not a real difference",
+  RESOLVED_EXTERNALLY: "Resolved outside INITIATE Remit",
 };
 
 export const OPERATION_KIND: Record<OperationKind, string> = { COLLECTION: "Collection", PAYOUT: "Payout" };
@@ -44,3 +46,10 @@ export const OPERATION_STATUS: Record<OperationStatus, string> = {
 };
 
 export const LINE_STATUS: Record<LineStatus, string> = { SUCCEEDED: "Succeeded", FAILED: "Failed", PENDING: "Pending" };
+
+export const LINE_REVIEW: Record<LineReview, { label: string; text: string; dot: string }> = {
+  AMOUNT_DIFFERS: { label: "Amount differs", text: "text-amber-700 dark:text-amber-400", dot: "bg-amber-500" },
+  NEEDS_REVIEW: { label: "Needs review", text: "text-amber-700 dark:text-amber-400", dot: "bg-amber-500" },
+  UNMATCHED: { label: "Unmatched", text: "text-red-600 dark:text-red-400", dot: "bg-red-500" },
+  MATCHED: { label: "Matched", text: "text-emerald-700 dark:text-emerald-400", dot: "bg-emerald-500" },
+};

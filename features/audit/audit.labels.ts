@@ -76,6 +76,7 @@ export const AUDIT_ACTION: Record<string, { label: string; area: AuditArea; isSe
   "reconciliation.statement_imported": { label: "Imported a partner statement", area: "FINANCE" },
   "reconciliation.result_applied": { label: "Applied a partner’s result", area: "FINANCE", isSensitive: true },
   "reconciliation.case_dismissed": { label: "Dismissed a reconciliation case", area: "FINANCE" },
+  "reconciliation.resolved_externally": { label: "Resolved a payout shortfall outside the app", area: "FINANCE", isSensitive: true },
   "kyb.updated": { label: "Updated business details", area: "VERIFICATION" },
   "kyb.document_uploaded": { label: "Added a business document", area: "VERIFICATION" },
   "kyb.document_deleted": { label: "Removed a business document", area: "VERIFICATION" },
