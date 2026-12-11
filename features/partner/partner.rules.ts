@@ -1,17 +1,19 @@
-import type { NextActionKind, PartnerConnection, PartnerState } from "./partner.types";
+import type { NextActionKind, PartnerConnection, PartnerRow, PartnerState } from "./partner.types";
 
 /** What still stops the partner from carrying transfers, in plain words. */
-export const missingSetup = (partner: PartnerConnection): string[] => {
+export const missingSetup = (partner: PartnerConnection | PartnerRow): string[] => {
   const missing: string[] = [];
   const lacksKeys = partner.needsCredentials && !partner.hasCredentials;
   const lacksWebhook = partner.needsWebhookSecret && !partner.hasWebhookSecret;
   if (lacksKeys || lacksWebhook) missing.push("Connection details");
-  // The API refuses to turn on a route until one of these is set.
-  if (!partner.payoutPrefunded && partner.settlementCycleDays === null) missing.push("Settlement terms");
+  // Collections always need terms, even on a route that is off; prefunded payouts don't. Gomindz's list has no usage.
+  const collects = "configuredUsage" in partner && partner.configuredUsage.collectsFrom.length > 0;
+  const needsTerms = collects || !partner.payoutPrefunded;
+  if (needsTerms && partner.settlementCycleDays === null) missing.push("Settlement terms");
   return missing;
 };
 
-export const partnerState = (partner: PartnerConnection): PartnerState => {
+export const partnerState = (partner: PartnerConnection | PartnerRow): PartnerState => {
   if (missingSetup(partner).length > 0) return "SETUP_NEEDED";
   if (partner.status === "DISABLED") return "PAUSED";
   return "ACTIVE";
@@ -24,7 +26,7 @@ export interface PartnerAction {
 }
 
 /** Why a partner isn't working and the one thing the bureau can do about it; null when nothing is needed. */
-export const nextAction = (partner: PartnerConnection): PartnerAction | null => {
+export const nextAction = (partner: PartnerConnection | PartnerRow): PartnerAction | null => {
   const state = partnerState(partner);
   if (state === "ACTIVE") return null;
 

@@ -10,6 +10,7 @@ import { COUNTRY_NAME } from "@/features/customer/customer.labels";
 import { NEXT_ACTION, settlementSentence, usageSentences } from "@/features/partner/partner.labels";
 import { nextAction } from "@/features/partner/partner.rules";
 import type { NextActionKind, PartnerRow } from "@/features/partner/partner.types";
+import { PayoutFunding } from "./payout-funding";
 
 // The API takes 0 to 90 days; these cover the terms partners actually offer.
 const SETTLEMENT_DAYS: Record<string, string> = {
@@ -36,7 +37,7 @@ export function PartnerOverview({ partner, isSaving, onAction, onSaveTerms }: Pa
   const action = nextAction(partner);
   // Settlement is set just below, so that case needs no button of its own.
   const buttonKind = action && action.kind !== "ADD_SETTLEMENT" ? action.kind : null;
-  const canSetTerms = partner.managedBy === "TENANT" && !partner.payoutPrefunded;
+  const canSetTerms = partner.managedBy === "TENANT";
   const usage = partner.configuredUsage;
 
   // A saved term outside the presets still has to show as the selected one.
@@ -74,11 +75,11 @@ export function PartnerOverview({ partner, isSaving, onAction, onSaveTerms }: Pa
 
       <section className="flex flex-col gap-2">
         <h3 className="text-xs font-medium text-muted-foreground">Settlement</h3>
-        {!canSetTerms && <p className="text-sm">{settlementSentence(partner.payoutPrefunded, partner.settlementCycleDays)}</p>}
+        {!canSetTerms && <p className="text-sm">{settlementSentence(partner.settlementCycleDays)}</p>}
         {!canSetTerms && partner.managedBy === "PLATFORM" && <p className="text-xs text-muted-foreground">Agreed through Gomindz. Contact them to change it.</p>}
         {canSetTerms && (
           <div className="flex flex-col gap-2">
-            <p className="text-[13px] text-muted-foreground">When you and {partner.label} settle up for each transfer, as agreed with them. Routes can’t be turned on with this partner until it’s set.</p>
+            <p className="text-[13px] text-muted-foreground">When you and {partner.label} settle up for collections and settle-later payouts, as agreed with them. Routes can’t be turned on with this partner until it’s set.</p>
             <div className="flex gap-2">
               <Select value={days} items={options} disabled={isSaving} onValueChange={(next) => next !== null && setDays(next)}>
                 <SelectTrigger aria-label="Settlement terms" className="w-full"><SelectValue placeholder="Choose terms" /></SelectTrigger>
@@ -91,6 +92,8 @@ export function PartnerOverview({ partner, isSaving, onAction, onSaveTerms }: Pa
           </div>
         )}
       </section>
+
+      <PayoutFunding partner={partner} />
     </div>
   );
 }

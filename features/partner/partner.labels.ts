@@ -15,12 +15,18 @@ export const NEXT_ACTION: Record<NextActionKind, string> = {
 };
 
 /** Settlement terms as a sentence a bureau person reads, not a field name. */
-export const settlementSentence = (payoutPrefunded: boolean, settlementCycleDays: number | null): string => {
-  if (payoutPrefunded) return "You top up your balance in advance";
+export const settlementSentence = (settlementCycleDays: number | null): string => {
   if (settlementCycleDays === null) return "Settlement terms not agreed yet";
   if (settlementCycleDays === 0) return "Settles the same day";
   if (settlementCycleDays === 1) return "Settles the day after each transfer";
   return `Settles ${settlementCycleDays} days after each transfer`;
+};
+
+export type PayoutFunding = "ADVANCE" | "LATER";
+
+export const PAYOUT_FUNDING: Record<PayoutFunding, { label: string; detail: string; short: string }> = {
+  ADVANCE: { label: "Fund in advance", detail: "Payouts use a balance you top up with this partner beforehand.", short: "Payouts funded in advance" },
+  LATER: { label: "Settle later", detail: "The partner pays out first and you reimburse them on the settlement terms.", short: "Payouts settled later" },
 };
 
 export const NOT_IN_USE = "Not in use yet";

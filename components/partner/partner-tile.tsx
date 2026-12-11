@@ -1,7 +1,7 @@
 import { CircleAlertIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { NEXT_ACTION, NOT_IN_USE, PARTNER_STATE, settlementSentence, usageLabels } from "@/features/partner/partner.labels";
+import { NEXT_ACTION, NOT_IN_USE, PARTNER_STATE, PAYOUT_FUNDING, settlementSentence, usageLabels } from "@/features/partner/partner.labels";
 import { nextAction, partnerState } from "@/features/partner/partner.rules";
 import type { NextActionKind, PartnerRow } from "@/features/partner/partner.types";
 import { PartnerMark } from "./partner-mark";
@@ -19,6 +19,10 @@ export function PartnerTile({ partner, isBusy, onOpen, onAction }: PartnerTilePr
   const state = PARTNER_STATE[partnerState(partner)];
   const action = nextAction(partner);
   const actionKind = action ? action.kind : null;
+  // Terms cover collections and settle-later payouts; the funding mode only matters once it pays out.
+  const lines = [settlementSentence(partner.settlementCycleDays)];
+  if (partner.configuredUsage.paysOutBy.length > 0) lines.push(PAYOUT_FUNDING[partner.payoutPrefunded ? "ADVANCE" : "LATER"].short);
+  const termsLine = lines.join(" · ");
 
   return (
     <article className="relative flex flex-col rounded-2xl border bg-card transition-colors hover:border-foreground/20">
@@ -51,7 +55,7 @@ export function PartnerTile({ partner, isBusy, onOpen, onAction }: PartnerTilePr
             {NEXT_ACTION[actionKind]}
           </Button>
         )}
-        {!action && <span className="text-[13px] text-muted-foreground">{settlementSentence(partner.payoutPrefunded, partner.settlementCycleDays)}</span>}
+        {!action && <span className="text-[13px] text-muted-foreground">{termsLine}</span>}
       </div>
     </article>
   );

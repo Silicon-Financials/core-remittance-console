@@ -1,6 +1,8 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 
 import { useBureau } from "@/features/workspace/workspace.hooks";
+import { apiErrorMessage } from "@/lib/api-error";
 import { axiosInstance } from "@/lib/axios";
 import { toast } from "@/lib/toast";
 import type { PartnerConnection, PartnerOptionsPage, PartnerSecrets, PartnersPage, PartnersParams } from "./partner.types";
@@ -62,6 +64,25 @@ export const useSaveSettlementTerms = () => {
     onSuccess: () => {
       toast.success("Settlement terms saved");
       return queryClient.invalidateQueries({ queryKey: ["partner-connections", tenantId] });
+    },
+  });
+};
+
+/** Fund in advance or settle later. A 409 is shown inline by the dialog, so only other failures toast. */
+export const useSavePayoutFunding = () => {
+  const queryClient = useQueryClient();
+  const { tenantId } = useBureau();
+
+  return useMutation({
+    mutationFn: ({ partnerId, payoutPrefunded }: { partnerId: string; payoutPrefunded: boolean }) =>
+      axiosInstance.patch(`/ops/tenants/${tenantId}/partner-connections/${partnerId}`, { payoutPrefunded }),
+    onSuccess: () => {
+      toast.success("Payout funding saved");
+      return queryClient.invalidateQueries({ queryKey: ["partner-connections", tenantId] });
+    },
+    onError: (error) => {
+      const isBlocked = isAxiosError(error) && error.response?.status === 409;
+      if (!isBlocked) toast.error(apiErrorMessage(error));
     },
   });
 };
