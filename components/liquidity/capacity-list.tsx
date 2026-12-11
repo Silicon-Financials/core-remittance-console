@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { SAMPLE_LIQUIDITY_NOW } from "@/features/liquidity/liquidity.sample";
+import { availableToPayOut } from "@/features/liquidity/liquidity.rules";
 import type { LiquidityAccount } from "@/features/liquidity/liquidity.types";
 import { formatAge } from "@/lib/date";
 import { formatMinor } from "@/lib/money";
@@ -12,8 +12,8 @@ const dotFor = (account: LiquidityAccount) => {
 };
 
 const syncLabel = (account: LiquidityAccount, syncedAt: string | undefined) => {
-  if (!syncedAt) return "No balance feed from this partner";
-  const age = formatAge(syncedAt, SAMPLE_LIQUIDITY_NOW);
+  if (!syncedAt) return "Waiting for first sync";
+  const age = formatAge(syncedAt, Date.now());
   if (account.fresh) return `Synced ${age} ago`;
   return `Stale, synced ${age} ago`;
 };
@@ -38,6 +38,7 @@ export function CapacityList({ accounts, selectedId, onSelect }: CapacityListPro
       <ul className="flex flex-col p-1.5">
         {accounts.map((account) => {
           const syncedAt = account.latestBalance?.cutoffAt;
+          const available = availableToPayOut(account);
           return (
             <li key={account.id}>
               <button
@@ -51,7 +52,7 @@ export function CapacityList({ accounts, selectedId, onSelect }: CapacityListPro
                     {account.connection.label.charAt(0)}
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block text-[13px] font-medium">{account.connection.label}</span>
+                    <span className="block text-[13px] font-medium">{account.connection.label} · {account.currency}</span>
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <span className={`size-1.5 rounded-full ${dotFor(account)}`} />
                       {syncLabel(account, syncedAt)}
@@ -61,8 +62,8 @@ export function CapacityList({ accounts, selectedId, onSelect }: CapacityListPro
                     </span>
                   </span>
                   <span className="text-right leading-tight tabular-nums">
-                    <span className="block text-base font-semibold">{account.availableMinor === null ? "—" : formatMinor(account.availableMinor, account.currency)}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{account.availableMinor === null ? "not reported" : "GMD available"}</span>
+                    <span className="block text-base font-semibold">{available === null ? "—" : formatMinor(available, account.currency)}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{available === null ? "not reported yet" : `${account.currency} to pay out`}</span>
                   </span>
                 </span>
                 {account.latestBalance && <span className="w-full"><CapacityBar account={account} /></span>}

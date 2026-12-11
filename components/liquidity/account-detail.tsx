@@ -4,51 +4,40 @@ import { PencilIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { canEditBuffer } from "@/features/liquidity/liquidity.rules";
-import { sampleBalanceHistory, samplePayoutPace } from "@/features/liquidity/liquidity.sample";
+import { availableToPayOut } from "@/features/liquidity/liquidity.rules";
 import type { LiquidityAccount } from "@/features/liquidity/liquidity.types";
 import { formatMinor } from "@/lib/money";
-import { useBureau } from "@/features/workspace/workspace.hooks";
 import { BalanceHistory } from "./balance-history";
 import { UsableGauge } from "./usable-gauge";
 
-// Payouts are in dalasi: 100 bututs each.
-const toMajor = (minor: string) => Number(minor) / 100;
-
 interface AccountDetailProps {
   account: LiquidityAccount;
+  canEditBuffer: boolean;
   onEditBuffer: () => void;
 }
 
-function NoBalanceFeed({ account }: { account: LiquidityAccount }) {
+function WaitingForSync({ account }: { account: LiquidityAccount }) {
   return (
     <Card className="gap-3 px-5 py-5">
-      <h2 className="text-base font-medium">{account.connection.label}</h2>
+      <h2 className="text-base font-medium">{account.connection.label} · {account.currency}</h2>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        This partner does not report its balance, so the dashboard cannot tell how much float is left. Check and top up the balance in the partner&apos;s own dashboard.
+        Waiting for first sync. Payouts through this partner wait until it reports its balance.
       </p>
-      <dl className="rounded-xl bg-muted/50 px-4 py-3 text-[13px]">
-        <dt className="text-xs text-muted-foreground">Payouts in progress</dt>
-        <dd className="mt-0.5 tabular-nums">{formatMinor(account.activeReservedMinor, account.currency)} {account.currency}</dd>
-      </dl>
     </Card>
   );
 }
 
-export function AccountDetail({ account, onEditBuffer }: AccountDetailProps) {
-  const { role } = useBureau();
-  if (!account.latestBalance) return <NoBalanceFeed account={account} />;
+export function AccountDetail({ account, canEditBuffer, onEditBuffer }: AccountDetailProps) {
+  if (!account.latestBalance) return <WaitingForSync account={account} />;
 
   const { currency, latestBalance } = account;
-  const reported = toMajor(latestBalance?.reportedMinor ?? "0");
-  const available = toMajor(account.availableMinor ?? "0");
-  const usablePercent = reported > 0 ? (available / reported) * 100 : 0;
-  const pace = samplePayoutPace(account);
-  let runway = "No payouts today";
-  if (pace > 0 && available / pace < 1) runway = "Less than an hour";
-  if (pace > 0 && available / pace >= 1) runway = `About ${Math.floor(available / pace)} hours`;
-  const difference = latestBalance?.estimatedUnexplainedDifferenceMinor ?? "0";
+  const availableShown = availableToPayOut(account) ?? "0";
+  // A share for the gauge only; the amounts themselves stay digit strings.
+  let usablePercent = 0;
+  if (Number(latestBalance.reportedMinor) > 0) usablePercent = (Number(availableShown) / Number(latestBalance.reportedMinor)) * 100;
+  const difference = latestBalance.estimatedUnexplainedDifferenceMinor ?? "0";
   const hasDifference = difference !== "0";
+  const isShort = difference.startsWith("-");
 
   return (
     <Card className="gap-5 px-5 py-5">
@@ -56,20 +45,18 @@ export function AccountDetail({ account, onEditBuffer }: AccountDetailProps) {
         <div>
           <h2 className="text-base font-medium">{account.connection.label} · {currency}</h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Partner reports {formatMinor(latestBalance?.reportedMinor ?? "0", currency)} {currency}
+            Partner reports {formatMinor(latestBalance.reportedMinor, currency)} {currency}
           </p>
         </div>
-        {canEditBuffer(role) && (
-          <Button variant="outline" size="sm" onClick={onEditBuffer}><PencilIcon />Buffer</Button>
-        )}
+        {canEditBuffer && <Button variant="outline" size="sm" onClick={onEditBuffer}><PencilIcon />Buffer</Button>}
       </div>
 
       <div className="flex items-center gap-4 rounded-xl bg-muted/50 px-3 py-2">
         <UsableGauge percent={usablePercent} />
         <dl className="flex flex-col gap-2.5 text-[13px]">
           <div>
-            <dt className="text-xs text-muted-foreground">Runway at today&apos;s pace</dt>
-            <dd className="mt-0.5 font-medium tabular-nums">{runway}</dd>
+            <dt className="text-xs text-muted-foreground">Available to pay out</dt>
+            <dd className="mt-0.5 font-medium tabular-nums">{formatMinor(availableShown, currency)} {currency}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Safety buffer</dt>
@@ -80,14 +67,11 @@ export function AccountDetail({ account, onEditBuffer }: AccountDetailProps) {
 
       {hasDifference && (
         <p className="rounded-lg bg-warning px-3 py-2 text-[13px] text-warning-foreground">
-          The partner reports {formatMinor(difference.replace("-", ""), currency)} {currency} {difference.startsWith("-") ? "less" : "more"} than we expect. Reconciliation explains it once statements arrive.
+          The partner reports {formatMinor(difference.replace("-", ""), currency)} {currency} {isShort ? "less" : "more"} than we expect. Reconciliation explains it once statements arrive.
         </p>
       )}
 
-      <div>
-        <h3 className="text-sm font-medium">Balance, last 24 hours</h3>
-        <div className="mt-2"><BalanceHistory points={sampleBalanceHistory(account)} bufferMajor={toMajor(account.bufferMinor)} /></div>
-      </div>
+      <BalanceHistory account={account} />
     </Card>
   );
 }

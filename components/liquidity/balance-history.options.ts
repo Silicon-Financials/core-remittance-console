@@ -3,7 +3,8 @@ import type { ApexOptions } from "apexcharts";
 import type { ChartInk } from "@/components/charts/apex-chart";
 
 const COMPACT = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
-const HOUR = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+// Day and time: readings can span hours or weeks, depending on how often the partner was synced.
+const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
 export const balanceHistoryOptions = (ink: ChartInk, bufferMajor: number): ApexOptions => ({
   chart: {
@@ -29,12 +30,12 @@ export const balanceHistoryOptions = (ink: ChartInk, bufferMajor: number): ApexO
     axisBorder: { show: false },
     axisTicks: { show: false },
     tooltip: { enabled: false },
-    labels: { datetimeUTC: true, style: { colors: ink.label, fontSize: "11px" }, formatter: (value) => HOUR.format(new Date(Number(value))) },
+    labels: { datetimeUTC: true, style: { colors: ink.label, fontSize: "11px" }, formatter: (value) => WHEN.format(new Date(Number(value))) },
   },
   yaxis: {
     min: 0,
     tickAmount: 4,
     labels: { style: { colors: ink.label, fontSize: "11px" }, formatter: (value) => COMPACT.format(value) },
   },
-  tooltip: { shared: true, x: { formatter: (value) => HOUR.format(new Date(value)) }, y: { formatter: (value) => (value ?? 0).toLocaleString("en-GB") } },
+  tooltip: { shared: true, x: { formatter: (value) => WHEN.format(new Date(value)) }, y: { formatter: (value) => (value ?? 0).toLocaleString("en-GB") } },
 });

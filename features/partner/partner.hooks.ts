@@ -95,7 +95,7 @@ export const useSavePartnerKeys = () => {
   return useMutation({
     mutationFn: ({ partnerId, secrets }: { partnerId: string; secrets: PartnerSecrets }) =>
       axiosInstance.put(`/ops/tenants/${tenantId}/partner-connections/${partnerId}/secrets`, secrets),
-    gcTime: 0,
+    gcTime: 0, 
     onSuccess: () => {
       toast.success("Keys saved");
       return queryClient.invalidateQueries({ queryKey: ["partner-connections", tenantId] });

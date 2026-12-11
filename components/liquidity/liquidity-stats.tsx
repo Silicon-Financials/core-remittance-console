@@ -21,7 +21,7 @@ function HealthLine({ health }: { health: Health }) {
 
 // Counts only: balances in different currencies are never added together.
 export function LiquidityStats({ accounts }: { accounts: LiquidityAccount[] }) {
-  // Partners with no balance feed are left out of freshness: they never report.
+  // Accounts still waiting for their first sync are left out of freshness.
   const reporting = accounts.filter((account) => account.latestBalance !== null);
   const freshCount = reporting.filter((account) => account.fresh).length;
   const waiting = accounts.reduce((sum, account) => sum + account.waitingPayouts, 0);
@@ -35,7 +35,7 @@ export function LiquidityStats({ accounts }: { accounts: LiquidityAccount[] }) {
       <h2 className="text-base font-medium">Float health</h2>
       <div className="grid gap-5 @2xl/stats:grid-cols-4">
         <StatColumn label="Balances fresh" value={`${freshCount} of ${reporting.length}`}>
-          <HealthLine health={statusOf(freshCount === reporting.length, "All synced in the last 15 minutes", "A partner has not reported lately")} />
+          <HealthLine health={statusOf(freshCount === reporting.length, "Every partner has reported recently", "A partner has not reported lately")} />
         </StatColumn>
         <StatColumn label="Payouts waiting" value={String(waiting)}>
           <HealthLine health={statusOf(waiting === 0, "Every payout had capacity", "Held until capacity frees up")} />

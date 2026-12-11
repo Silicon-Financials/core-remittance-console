@@ -56,7 +56,7 @@ export interface PartnersParams {
 
 /** The same list, read for pickers. */
 export interface PartnerOptionsPage {
-  data: PartnerRef[];
+  data: (PartnerRef & { payoutPrefunded: boolean })[];
   pagination: Pagination;
 }
 
