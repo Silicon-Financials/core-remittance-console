@@ -26,14 +26,26 @@ export interface LedgerPosting {
 }
 
 export interface LedgerSummary {
-  customerFundsMinor: string;
-  /** Customer funds at the end of each of the last 14 days, in major units. */
-  dailyCustomerFunds: number[];
-  feeIncomeMonthMinor: string;
-  /** Fee income per day, last 14 days, in major units. */
-  dailyFeeIncome: number[];
-  openClearingMinor: string;
-  journalCount: number;
-  totalDebitsMinor: string;
-  totalCreditsMinor: string;
+  currency: string;
+  customerFundsAwaitingPayoutMinor: string;
+  /** Fee income since the start of this UTC calendar month. */
+  feeIncomeThisMonthMinor: string;
+}
+
+interface PageInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+}
+
+export interface LedgerAccountsPage {
+  data: LedgerAccount[];
+  pagination: PageInfo;
+}
+
+export interface LedgerPostingsPage {
+  data: LedgerPosting[];
+  pagination: { limit: number; nextCursor: string | null; hasNextPage: boolean };
 }

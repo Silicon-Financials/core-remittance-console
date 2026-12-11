@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
-
+import { ListStatus } from "@/components/list-status";
 import { RecordDialog } from "@/components/record-dialog";
 import { Button } from "@/components/ui/button";
+import { useAccountPostings } from "@/features/ledger/ledger.hooks";
 import { ACCOUNT } from "@/features/ledger/ledger.labels";
-import { SAMPLE_POSTING_PAGES, sampleAccountPostings } from "@/features/ledger/ledger.sample";
 import type { LedgerAccount } from "@/features/ledger/ledger.types";
 import { formatMinor } from "@/lib/money";
 import { PostingList } from "./posting-list";
@@ -17,10 +16,7 @@ interface StatementDialogProps {
 }
 
 export function StatementDialog({ account, isOpen, onOpenChange }: StatementDialogProps) {
-  const [pageCount, setPageCount] = useState(1);
-  const pages = Array.from({ length: pageCount }, (_, page) => sampleAccountPostings(account, page));
-  const postings = pages.flat();
-  const hasOlder = pageCount < SAMPLE_POSTING_PAGES;
+  const postings = useAccountPostings(account.id, isOpen);
   const { name, meaning } = ACCOUNT[account.code];
   const owner = account.connection?.label ?? account.branch?.name;
 
@@ -43,9 +39,12 @@ export function StatementDialog({ account, isOpen, onOpenChange }: StatementDial
       </div>
       <div className="border-t px-5 pt-4">
         <h3 className="text-sm font-medium">Postings, newest first</h3>
-        <PostingList postings={postings} />
-        {hasOlder && (
-          <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => setPageCount(pageCount + 1)}>Show older postings</Button>
+        {!postings.data && <ListStatus isPending={postings.isPending} isError={postings.isError} what="the postings" onRetry={() => postings.refetch()} />}
+        {postings.data && <PostingList postings={postings.data.pages.flatMap((page) => page.data)} />}
+        {postings.hasNextPage && (
+          <Button variant="outline" size="sm" className="mt-3 w-full" disabled={postings.isFetchingNextPage} onClick={() => postings.fetchNextPage()}>
+            {postings.isFetchingNextPage ? "Loading…" : "Load older"}
+          </Button>
         )}
       </div>
     </RecordDialog>
